@@ -223,7 +223,7 @@ function lock(tryFace = false) {
   state.entries = [];
   $("app").hidden = true;
   for (const id of ["banner", "storage-banner", "backup-error",
-    "last-backup"]) {
+    "last-backup", "upi-line"]) {
     $(id).replaceChildren();
   }
   hideUndo();

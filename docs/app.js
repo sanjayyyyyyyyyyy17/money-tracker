@@ -74,6 +74,7 @@ async function load() {
     refreshPerson(people);
     refreshEntry();
     renderBackupStatus();
+    renderUpi();
     await loadSpending();
     await loadPlans();
     await loadWaiting();

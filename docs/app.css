@@ -1,7 +1,7 @@
 @font-face { font-family: "Hazel Notch"; font-display: block;
-             src: url("./fonts/HazelNotch.woff2?v=11") format("woff2"); }
+             src: url("./fonts/HazelNotch.woff2?v=12") format("woff2"); }
 @font-face { font-family: "Ledger Text"; font-weight: 200 900;
-             src: url("./fonts/LedgerText.woff2?v=11") format("woff2"); }
+             src: url("./fonts/LedgerText.woff2?v=12") format("woff2"); }
 :root { --paper: #F6F7F4; --white: #FFF; --line: #D8DCD1; --ink: #20241C;
         --bark: #5A6052; --leaf: #4F5D2F; --leaf-dark: #3E4A24;
         --tint: #E8ECDD; --wood: #E3D6BC; --brick: #9A3324;
@@ -203,11 +203,15 @@ button.line:hover .what > span { text-decoration: underline;
 /* Sheets built from script */
 .sheet-body fieldset + label { margin-top: 20px; }
 .sheet-body > .row .link { text-align: left; }
-.entry-actions { display: flex; gap: 8px; margin-top: 12px; }
-.entry-actions button { flex: 1 1 auto; padding: 8px 4px; }
+.entry-actions, .person-more { display: flex; gap: 8px; margin-top: 12px; }
+.entry-actions button, .person-more button { flex: 1 1 auto;
+  padding: 8px 4px; }
+.person-more { margin-top: 8px; }
+.person-more button { min-height: 52px; }
 .entry-actions .danger-text { color: var(--brick); }
 .entry-actions + details { margin-top: 12px; }
-.sheet-body > button.wide + .aside { margin-top: 20px; }
+.sheet-body > button.wide + .aside,
+.sheet-body > .person-more + .aside { margin-top: 20px; }
 .sheet-body > .error + button.wide { margin-top: 24px; }
 .sheet-body > label + button.wide { margin-top: 20px; }
 .sheet-body > button.wide + button.wide { margin-top: 8px; }
@@ -218,7 +222,16 @@ button.line:hover .what > span { text-decoration: underline;
 .return.installment { grid-template-columns: minmax(0, 1fr) auto; }
 .plan .aside:not(:empty) { margin-bottom: 20px; }
 .plan-option { margin-bottom: 8px; }
-#plan-sheet button.link { display: block; margin: 8px auto 0; }
+#plan-sheet button.link, #upi-sheet button.link { display: block;
+  margin: 8px auto 0; }
+#upi-sheet .aside { margin: 12px 0; }
+#upi-sheet label + label { margin-top: 12px; }
+#upi-line { margin-top: 12px; }
+.pay-code { margin: 20px auto 12px; max-width: 260px; }
+.pay-code:empty { display: none; }
+.pay-code svg { display: block; width: 100%; background: var(--white);
+  border: 1px solid var(--line); border-radius: 4px; }
+.pay-code .dark { fill: var(--ink); }
 
 /* Purchase sheet */
 dialog { width: 100%; max-width: 600px; max-height: 94dvh; overflow: auto;

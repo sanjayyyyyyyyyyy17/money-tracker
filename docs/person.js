@@ -5,6 +5,9 @@ const reminderSheet = makeSheet("reminder-sheet");
 let shownPerson = null;
 
 const isOpen = entry => entry.status === "open";
+// A loan in installments asks for the next one only.
+const askedOf = entry =>
+  entry.plan?.next.left_cents ?? entry.outstanding_cents;
 
 function entryTitle({ kind, name, note }) {
   if (kind === "investment") return name;
@@ -58,7 +61,9 @@ function personActions(person, error) {
   const { net_cents: net, name } = person;
   if (net > 0) {
     return [button("They paid me back", () => payPerson(person)),
-      button("Send a reminder", () => openReminder(person), "wide")];
+      el("div", { className: "person-more" },
+        button("Send a reminder", () => openReminder(person), ""),
+        button("Show QR", () => showPayMe(person), ""))];
   }
   if (net < 0) return [button("I paid them back", () => payPerson(person))];
   if (!person.open) return [];
@@ -123,27 +128,26 @@ function openPayment({ title, fill_cents, send }) {
   paymentSheet.open();
 }
 
-// A loan in installments asks for the next one only.
 function reminderText({ name, loans, debts, net_cents, owing_cents }) {
   const open = loans.filter(isOpen).sort(byDate);
   const owing = debts.some(isOpen);
   const planned = open.some(e => e.plan);
-  const asked = e => e.plan?.next.left_cents ?? e.outstanding_cents;
-  const what = e => rupees(asked(e)) +
+  const what = e => rupees(askedOf(e)) +
     (e.note ? ` for ${entryTitle(e)}` : "");
   const late = e => e.plan?.next.date < today();
   const when = e => e.plan
     ? `${late(e) ? "was due" : "due"} ${shortDate(e.plan.next.date)}`
     : shortDate(e.date);
-  const ask = "Could you send it when you can?";
+  const ask = "Could you send it when you can?" +
+    (store.upi ? ` My UPI ID is ${store.upi.id}.` : "");
   if (open.length === 1 && !owing) {
     const [only] = open;
-    const rest = only.outstanding_cents - asked(only);
+    const rest = only.outstanding_cents - askedOf(only);
     return `Hey ${name}, a reminder about ${what(only)}` +
       `${late(only) ? ", which " : planned ? ", " : " on "}${when(only)}. ` +
       (rest ? `That leaves ${rupees(rest)}. ` : "") + ask;
   }
-  const sum = open.reduce((total, e) => total + asked(e), 0);
+  const sum = open.reduce((total, e) => total + askedOf(e), 0);
   const forNow = [`That's ${rupees(sum)} for now.`,
     ...(owing ? [`I owe you ${rupees(owing_cents)} as well.`] : [])];
   const inAll = owing ? `I owe you ${rupees(owing_cents)}, so that leaves ` +

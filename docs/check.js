@@ -19,7 +19,7 @@ const REPEAT_EVERY = ["week", "month", "year"];
 const emptyData = () => ({ version: DATA_VERSION, next_entry_id: 1,
   next_repayment_id: 1, next_expense_id: 1, entries: [], repayments: [],
   expenses: [], payments: [], next_repeat_id: 1, repeats: [],
-  limits: { total_cents: null, by_category: {} } });
+  limits: { total_cents: null, by_category: {} }, upi: null });
 const copy = value => JSON.parse(JSON.stringify(value));
 const chars = text => [...text].length;
 const isId = n => Number.isSafeInteger(n) && n > 0;
@@ -249,6 +249,7 @@ function checkBackup(raw) {
   });
   const repeats = checkRepeats(raw.repeats, common);
   const limits = checkLimits(raw.limits);
+  const upi = checkUpi(raw.upi);
   const nextId = (given, rows) => {
     const least = rows.reduce((max, r) => Math.max(max, r.id), 0) + 1;
     return isId(given) && given >= least ? given : least;
@@ -260,5 +261,5 @@ function checkBackup(raw) {
       raw.version === 1 ? 1 : raw.next_expense_id,
       [...expenses, ...payments]),
     next_repeat_id: nextId(raw.next_repeat_id, repeats),
-    entries, repayments, expenses, payments, repeats, limits };
+    entries, repayments, expenses, payments, repeats, limits, upi };
 }

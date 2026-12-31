@@ -66,7 +66,7 @@ const backSection = (title, rows) => rows.length
 
 function emptyBack() {
   return el("div", { className: "empty" },
-    el("img", { src: "./art/no-entries.svg?v=11", alt: "" }),
+    el("img", { src: "./art/no-entries.svg?v=12", alt: "" }),
     el("h2", { textContent: "Nothing to come back yet" }),
     el("p", { textContent: "Add money you've lent, owe or invested. " +
       "Each return joins the stick back together." }));

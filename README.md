@@ -58,6 +58,10 @@ now" on its date and is recorded only when you tap Paid. Paying more or less
 than planned is fine: the oldest installments are covered first, and the
 reminder asks only for the next one.
 
+Show QR on a friend's screen makes a UPI code with the amount filled in, for
+them to scan. The code is made on the phone from the UPI ID saved in Settings.
+UPI reports nothing back, so you record the payment yourself once it arrives.
+
 ### Lock
 
 The app opens on a landing page that shows no figures. On first launch it asks for a 4-digit PIN, and the data saved on the

@@ -211,6 +211,8 @@ async function api(method, url, body) {
   if (url === "/api/usual" && method === "GET") return usualPurchases();
   if (url === "/api/limits" && method === "GET") return getLimits();
   if (url === "/api/limits" && method === "PUT") return setLimits(body);
+  if (url === "/api/upi" && method === "PUT") return setUpi(body);
+  if (url === "/api/upi" && method === "DELETE") return removeUpi();
   if (item && item[1] === "entries" && method === "PUT") {
     return updateEntry(Number(item[2]), body);
   }
