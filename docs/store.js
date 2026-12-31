@@ -1,0 +1,147 @@
+// The unlocked data, held in memory only, and the routes that change it.
+const LOCKED_ERROR = "Money tracker is locked";
+let dataKey = null;
+let store = emptyData();
+
+async function save(next) {
+  const key = dataKey;
+  if (!key) throw new Error(LOCKED_ERROR);
+  try {
+    const box = await sealStore(key, next);
+    updateVault(vault => { vault.data = box; });
+  } catch (failure) {
+    throw new Error(SAVE_ERROR, { cause: failure });
+  }
+  // A lock during the write must not put the data back in memory.
+  if (dataKey) store = next;
+  closeExport();  // a file prepared earlier would miss this change
+}
+
+// One change at a time, so a slow write can't undo the one before it.
+let pendingChange = Promise.resolve();
+
+function change(apply) {
+  const run = pendingChange.then(async () => {
+    if (!dataKey) throw new Error(LOCKED_ERROR);
+    const next = copy(store);
+    const result = apply(next);
+    await save(next);
+    return result;
+  });
+  pendingChange = run.catch(() => {});
+  return run;
+}
+
+const byDate = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1
+  : a.id - b.id;
+const repaymentJson = ({ id, amount_cents, date, note }) =>
+  ({ id, amount_cents, date, note });
+
+function entryJson(data, row) {
+  const repayments = data.repayments.filter(r => r.entry_id === row.id)
+    .sort(byDate).map(repaymentJson);
+  const repaid = repayments.reduce((sum, r) => sum + r.amount_cents, 0);
+  const outstanding = row.amount_cents - repaid;
+  const { id, kind, name, amount_cents, date, note } = row;
+  return { id, kind, name, amount_cents, date, note, repaid_cents: repaid,
+    outstanding_cents: outstanding,
+    status: outstanding === 0 ? "settled" : "open", repayments };
+}
+
+function totals(entries) {
+  const out = entries.reduce((sum, e) => sum + e.amount_cents, 0);
+  const returned = entries.reduce((sum, e) => sum + e.repaid_cents, 0);
+  return { total_out_cents: out, total_returned_cents: returned,
+    outstanding_cents: out - returned };
+}
+
+function listEntries() {
+  const entries = [...store.entries].sort((a, b) => byDate(b, a))
+    .map(row => entryJson(store, row))
+    .sort((a, b) => (a.status === "settled") - (b.status === "settled"));
+  const summary = totals(entries);
+  summary.by_kind = Object.fromEntries(KINDS.map(
+    kind => [kind, totals(entries.filter(e => e.kind === kind))]));
+  summary.open_count = entries.filter(e => e.status === "open").length;
+  return { entries, summary };
+}
+
+const notFound = () => new Error("Not found");
+
+function findRow(rows, id) {
+  const row = rows.find(r => r.id === id);
+  if (!row) throw notFound();
+  return row;
+}
+
+const timestamp = () =>
+  new Date().toISOString().slice(0, 19).replace("T", " ");
+
+async function createEntry(body) {
+  const values = parseEntry(body);
+  return change(data => {
+    const row = { id: data.next_entry_id++, ...values,
+      created_at: timestamp() };
+    data.entries.push(row);
+    return entryJson(data, row);
+  });
+}
+
+async function updateEntry(id, body) {
+  const values = parseEntry(body);
+  return change(data => {
+    const row = findRow(data.entries, id);
+    const repaid = entryJson(data, row).repaid_cents;
+    if (values.amount_cents < repaid) {
+      throw new Error("Amount can't be less than what's already " +
+        `been returned (${plain(repaid)})`);
+    }
+    Object.assign(row, values);
+    return entryJson(data, row);
+  });
+}
+
+async function createRepayment(entryId, body) {
+  const values = { amount_cents: parseAmount(body.amount),
+    date: parseDate(body.date), note: parseNote(body.note) };
+  return change(data => {
+    const entry = findRow(data.entries, entryId);
+    const owed = entryJson(data, entry).outstanding_cents;
+    if (values.amount_cents > owed) {
+      throw new Error("That's more than what's still owed " +
+        `(${plain(owed)})`);
+    }
+    const row = { id: data.next_repayment_id++, entry_id: entryId,
+      ...values, created_at: timestamp() };
+    data.repayments.push(row);
+    return repaymentJson(row);
+  });
+}
+
+async function deleteRow(table, id) {
+  await change(data => {
+    findRow(data[table], id);
+    data[table] = data[table].filter(r => r.id !== id);
+    if (table === "entries") {
+      data.repayments = data.repayments.filter(r => r.entry_id !== id);
+    }
+  });
+  return null;
+}
+
+// Same routes and JSON shapes as the server, answered from this phone.
+async function api(method, url, body) {
+  if (!dataKey) throw new Error(LOCKED_ERROR);
+  const item = /^\/api\/(entries|repayments)\/(\d{1,18})$/.exec(url);
+  const sub = /^\/api\/entries\/(\d{1,18})\/repayments$/.exec(url);
+  if (url === "/api/entries" && method === "GET") return listEntries();
+  if (url === "/api/entries" && method === "POST") return createEntry(body);
+  if (sub && method === "POST") return createRepayment(Number(sub[1]), body);
+  if (item && item[1] === "entries" && method === "PUT") {
+    return updateEntry(Number(item[2]), body);
+  }
+  if (item && method === "DELETE") {
+    return deleteRow(item[1], Number(item[2]));
+  }
+  throw notFound();
+}

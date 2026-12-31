@@ -46,3 +46,14 @@
   .kinds input { min-height: 0; }
   .gap-top { margin-top: 14px; }
   button.danger { color: #b42318; border-color: #f0b4ad; }
+  [hidden] { display: none !important; }
+  .header { display: flex; justify-content: space-between;
+            align-items: center; gap: 8px; }
+  #lock-view { max-width: 360px; margin: 24px auto; }
+  button.wide { width: 100%; min-height: 56px; margin-top: 12px;
+                font-size: 17px; }
+  button.link { border: 0; background: none; padding: 0; color: #2457d6;
+                text-decoration: underline; margin-top: 12px;
+                display: block; }
+  #security form + form, #security p + form { margin-top: 10px; }
+  body.privacy main { visibility: hidden; }

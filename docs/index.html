@@ -18,13 +18,73 @@
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./app.css">
+<link rel="stylesheet" href="./app.css?v=3">
 </head>
 <body>
 <main>
-  <h1>Money tracker</h1>
+  <div class="header">
+    <h1>Money tracker</h1>
+    <button type="button" id="lock-button" hidden>Lock</button>
+  </div>
   <p class="error" id="storage-banner"></p>
   <p class="error" id="banner"></p>
+  <section class="box" id="lock-view" hidden>
+    <div id="locked" hidden>
+      <h2>Money tracker is locked</h2>
+      <label><span>PIN</span>
+          <input id="unlock-pin" type="password" inputmode="numeric" pattern="\d*"
+             maxlength="4" autocomplete="off"></label>
+      <p class="error" id="lock-error" role="alert"></p>
+      <p class="muted" id="lock-note"></p>
+      <button type="button" id="face-unlock" class="primary wide" hidden>
+        Unlock with Face ID</button>
+      <button type="button" id="forgot" class="link">Forgot PIN?</button>
+      <div id="forgot-help" hidden>
+        <p class="muted" id="forgot-text"></p>
+        <button type="button" id="forgot-erase" class="danger">
+          Erase everything and start over</button>
+      </div>
+    </div>
+    <form id="setup" novalidate hidden>
+      <h2>Set a 4-digit PIN</h2>
+      <p class="muted">A 4-digit PIN keeps out someone who picks up your
+        phone. It is not strong enough to protect a copied backup file on its
+        own, so keep backups somewhere private.</p>
+      <div class="grid">
+        <label><span>PIN</span>
+          <input id="setup-pin" type="password" inputmode="numeric" pattern="\d*"
+             maxlength="4" autocomplete="off"></label>
+        <label><span>Confirm PIN</span>
+          <input id="setup-pin-again" type="password" inputmode="numeric" pattern="\d*"
+             maxlength="4" autocomplete="off"></label>
+      </div>
+      <div class="row"><button class="primary">Set PIN</button></div>
+      <p class="error" id="setup-error" role="alert"></p>
+    </form>
+  </section>
+  <div id="app" hidden>
+  <section class="box" id="face-offer" hidden>
+    <h2>Face ID</h2>
+    <div class="muted">Unlock with your face instead of typing the PIN. Enter
+      your PIN to set it up.</div>
+    <form id="offer-form" novalidate>
+      <label><span>PIN</span>
+          <input id="offer-pin" type="password" inputmode="numeric" pattern="\d*"
+             maxlength="4" autocomplete="off"></label>
+      <div class="row">
+        <button class="primary">Turn on Face ID</button>
+        <button type="button" id="offer-skip">Not now</button>
+      </div>
+    </form>
+    <div id="offer-step" hidden>
+      <div class="row">
+        <button type="button" class="primary" id="offer-next">
+          Continue with Face ID</button>
+        <button type="button" id="offer-cancel">Not now</button>
+      </div>
+    </div>
+    <p class="error" id="offer-error"></p>
+  </section>
   <div class="grid" id="cards"></div>
   <p class="headline" id="headline"></p>
   <div class="grid" id="split"></div>
@@ -33,17 +93,84 @@
   <input type="search" id="search" placeholder="Search name or note"
          aria-label="Search name or note">
   <div id="list" class="gap-top"></div>
+  <section class="box" id="security">
+    <h2>Security</h2>
+    <form id="change-form" novalidate>
+      <div class="grid">
+        <label><span>Current PIN</span>
+          <input id="current-pin" type="password" inputmode="numeric" pattern="\d*"
+             maxlength="4" autocomplete="off"></label>
+        <label><span>New PIN</span>
+          <input id="new-pin" type="password" inputmode="numeric" pattern="\d*"
+             maxlength="4" autocomplete="off"></label>
+        <label><span>Confirm new PIN</span>
+          <input id="new-pin-again" type="password" inputmode="numeric" pattern="\d*"
+             maxlength="4" autocomplete="off"></label>
+      </div>
+      <div class="row">
+        <button>Change PIN</button>
+        <button type="button" id="change-face" hidden>
+          Change PIN using Face ID</button>
+      </div>
+      <p class="error" id="change-error"></p>
+      <p class="muted" id="change-done"></p>
+    </form>
+    <p class="muted" id="face-unavailable" hidden>Face ID unlock isn't
+      available on this device</p>
+    <form id="face-on-form" novalidate hidden>
+      <label><span>PIN (to turn on Face ID)</span>
+          <input id="face-pin" type="password" inputmode="numeric" pattern="\d*"
+             maxlength="4" autocomplete="off"></label>
+      <div class="row"><button>Turn on Face ID</button></div>
+    </form>
+    <div id="face-on-step" hidden>
+      <div class="row">
+        <button type="button" class="primary" id="face-on-next">
+          Continue with Face ID</button>
+        <button type="button" id="face-on-cancel">Cancel</button>
+      </div>
+    </div>
+    <div id="face-on-state" hidden>
+      <div class="row">
+        <button type="button" id="face-off">Turn off Face ID</button>
+      </div>
+      <div class="muted">Remove the passkey in Settings &rarr; Passwords if
+        you want it gone.</div>
+    </div>
+    <p class="error" id="face-error"></p>
+    <div class="row"><button type="button" id="lock-now">Lock</button></div>
+  </section>
   <section class="box" id="backup">
     <h2>Backup</h2>
     <div class="muted">Your data lives only on this phone. Export a backup
       now and then (save it to Files or iCloud Drive).</div>
+    <div class="muted">Backups are encrypted with your PIN. You need the PIN
+      that was set when you exported to restore one.</div>
     <p id="last-backup"></p>
+    <form id="export-form" novalidate>
+      <label><span>PIN (to export)</span>
+          <input id="export-pin" type="password" inputmode="numeric" pattern="\d*"
+             maxlength="4" autocomplete="off"></label>
+      <div class="row">
+        <button id="export">Export backup</button>
+        <button type="button" class="primary" id="export-save" hidden>
+          Save backup file</button>
+      </div>
+    </form>
     <div class="row">
-      <button type="button" id="export">Export backup</button>
       <button type="button" id="import">Import backup</button>
       <input type="file" id="import-file" accept=".json,application/json"
              hidden>
     </div>
+    <form id="import-form" novalidate hidden>
+      <label><span>The PIN this backup was made with</span>
+          <input id="import-pin" type="password" inputmode="numeric" pattern="\d*"
+             maxlength="4" autocomplete="off"></label>
+      <div class="row">
+        <button class="primary">Restore</button>
+        <button type="button" id="import-cancel">Cancel</button>
+      </div>
+    </form>
     <p class="error" id="backup-error"></p>
   </section>
   <section class="box">
@@ -54,7 +181,16 @@
       <button type="button" id="erase" class="danger">Erase all data</button>
     </div>
   </section>
+  </div>
 </main>
-<script src="./app.js"></script>
+<script src="./check.js?v=3"></script>
+<script src="./vault.js?v=3"></script>
+<script src="./store.js?v=3"></script>
+<script src="./faceid.js?v=3"></script>
+<script src="./app.js?v=3"></script>
+<script src="./backup.js?v=3"></script>
+<script src="./security.js?v=3"></script>
+<script src="./setup.js?v=3"></script>
+<script src="./lock.js?v=3"></script>
 </body>
 </html>

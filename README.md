@@ -24,6 +24,30 @@ To back up, stop the server and copy `tracker.db`.
 iPhone Home Screen. Its data lives only on the phone, separate from
 `tracker.db`; the two do not sync.
 
+### Lock
+
+On first launch the app asks for a 4-digit PIN, and the data saved on the
+phone is encrypted from then on. The app locks on every fresh launch, after
+5 minutes away, and when you tap Lock. Repeated wrong PINs make you wait.
+
+A 4-digit PIN keeps out someone who picks up your phone. It is not strong
+enough to protect a copied backup file on its own, so keep backups somewhere
+private.
+
+Face ID unlock (iOS 18 or later) can be turned on after setup or in the
+Security box. The PIN always works as well. With Face ID on, a forgotten PIN
+can be replaced: unlock with Face ID and use Change PIN.
+
+A forgotten PIN with no Face ID means the data and the encrypted backups
+can't be recovered. The only way on is to erase everything and start over.
+
+### Backups
+
+Exported backups are encrypted with your PIN. To restore one you need the
+PIN that was set when you exported it.
+
+### Moving the Mac data
+
 To move the Mac data to the phone:
 
 1. Run `python3 tools/export_mac_data.py`. It writes
@@ -31,6 +55,8 @@ To move the Mac data to the phone:
 2. AirDrop that file to the iPhone and choose Save to Files.
 3. In the phone app, tap Import backup and pick the file. This replaces
    everything in the phone app.
+4. Delete `money-tracker-backup-from-mac.json` (and remove it from the
+   iPhone's Files) after importing, because it isn't encrypted.
 
 Export a backup from the phone app regularly and keep it in Files or
 iCloud Drive.
@@ -46,7 +72,8 @@ there; entries are stored on the phone and never uploaded.
 3. Open the app from the Home Screen icon and import your backup there.
    The Home Screen app keeps its own data, separate from Safari tabs.
 
-After changing anything in `docs/`, bump `CACHE` in `docs/sw.js` so phones
-pick up the new version.
+After changing anything in `docs/`, bump `VERSION` in `docs/sw.js` and the
+`?v=` on every script and CSS URL in `docs/index.html`, so phones pick up the
+new version.
 
 This repository is personal: push only to the `sanjayyyyyyyyyyy17` account.
