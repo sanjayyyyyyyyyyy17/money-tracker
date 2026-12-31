@@ -60,7 +60,7 @@ function isDate(value) {
 }
 
 function parseDate(value) {
-  if (!isDate(value)) throw new Error("Date must be YYYY-MM-DD");
+  if (!isDate(value)) throw new Error("Choose a date");
   return value;
 }
 
@@ -81,8 +81,9 @@ function parseKind(value) {
 
 function parseName(value) {
   const name = typeof value === "string" ? value.trim() : "";
-  if (!name || chars(name) > MAX_NAME_CHARS) {
-    throw new Error("Name must be 1 to 100 characters");
+  if (!name) throw new Error("Enter a name");
+  if (chars(name) > MAX_NAME_CHARS) {
+    throw new Error("Name must be 100 characters or fewer");
   }
   return name;
 }
@@ -195,13 +196,14 @@ function checkBackup(raw) {
     if (!isId(row.amount_cents) || row.amount_cents > Number(MAX_CENTS)) {
       fail(`${label} has a bad amount`);
     }
+    if (!isDate(row.date)) fail(`${label} has a bad date`);
     if (typeof row.note !== "string") fail(`${label} has a bad note`);
     if (typeof row.created_at !== "string") {
       fail(`${label} has no created_at`);
     }
     seen.set(row.id, row.amount_cents);
     return { id: row.id, amount_cents: row.amount_cents,
-      date: parseDate(row.date), note: parseNote(row.note),
+      date: row.date, note: parseNote(row.note),
       created_at: row.created_at };
   };
   const owed = new Map();
@@ -233,6 +235,12 @@ function checkBackup(raw) {
     const label = `purchase ${i + 1}`;
     return checkPayer(row, checkPaid(row, spentRow("purchase")(row, i), label),
       label);
+  });
+  // Only a link to a purchase that is there is kept.
+  const bought = new Set(expenses.map(e => e.id));
+  entries.forEach((entry, i) => {
+    const { expense_id } = raw.entries[i];
+    if (bought.has(expense_id)) entry.expense_id = expense_id;
   });
   const payments = waiting.map((row, i) => {
     const label = `waiting payment ${i + 1}`;

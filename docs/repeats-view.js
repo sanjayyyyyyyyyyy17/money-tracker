@@ -13,13 +13,16 @@ const repeatLine = (repeat, detail) => iconLine(repeat.category,
 const paidButtons = () => [...$("app").querySelectorAll(".paid")];
 
 // Records one due payment. A second tap must not reach the next one, so every
-// Paid button stays off until the screen has settled.
-async function payDue(buttons, errorNode, record) {
+// Paid button stays off until the screen has settled. The next one can look
+// just like it, so `text` says what was recorded.
+async function payDue(buttons, errorNode, text, record) {
   if (payingDue) return;
   payingDue = true;
+  const before = store;
   await runSheetAction([...paidButtons(), ...buttons], errorNode,
     async () => {
       await record();
+      if (dataKey) offerUndo(text, before);
       if (paidButtons().length) {
         await new Promise(r => setTimeout(r, NEXT_ASK_MS));
       }
@@ -30,7 +33,8 @@ async function payDue(buttons, errorNode, record) {
 
 // Records a due repeat as it stands.
 const payRepeat = (repeat, buttons, errorNode) =>
-  payDue(buttons, errorNode, async () => {
+  payDue(buttons, errorNode, `${repeatTitle(repeat)}, ` +
+    `${rupees(repeat.amount_cents)} recorded`, async () => {
     const { id, category, amount_cents, note, next } = repeat;
     await api("POST", "/api/expenses", { category, note, date: next,
       amount: typedAmount(amount_cents), repeat_id: id });
@@ -71,11 +75,13 @@ function renderRepeats(repeats) {
 }
 
 // Runs a change from the sheet, then closes it and shows the result.
-function changeRepeat(buttons, error, method, url) {
+function changeRepeat(buttons, error, method, url, undoText) {
+  const before = store;
   runSheetAction(buttons, error, async () => {
     await api(method, url);
     repeatSheet.close();
     await load();
+    if (undoText && dataKey) offerUndo(undoText, before);
   });
 }
 
@@ -104,7 +110,8 @@ function repeatActions(repeat, error) {
       date: due ? next : today(), repeat_id: id });
   });
   const skip = button("Skip this time", "link",
-    () => changeRepeat(buttons, error, "POST", `${url}/skip`));
+    () => changeRepeat(buttons, error, "POST", `${url}/skip`,
+      `${repeatTitle(repeat)} skipped this time`));
   return [...paid, other, el("div", { className: "row" }, skip, stop)];
 }
 
@@ -112,8 +119,7 @@ function openRepeat(repeat) {
   const error = errorLine();
   repeatSheet.title.textContent = repeatTitle(repeat);
   repeatSheet.body.replaceChildren(
-    el("p", { className: "total long",
-      textContent: rupees(repeat.amount_cents) }),
+    sheetTotal(repeat.amount_cents),
     asideLine(repeat.waiting ? "Waiting for you to confirm the payment."
       : `${EVERY_NAMES[repeat.every]}, next on ${shortDate(repeat.next)}`),
     error, ...repeatActions(repeat, error));

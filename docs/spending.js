@@ -164,7 +164,7 @@ function purchaseDays(expenses) {
 function emptyMonth(data) {
   const now = data.month === today().slice(0, 7);
   return el("div", { className: "empty" },
-    el("img", { src: "./art/spending.svg?v=10", alt: "" }),
+    el("img", { src: "./art/spending.svg?v=11", alt: "" }),
     el("h2", { textContent: `Nothing spent in ${monthOnly(data.month)}` }),
     el("p", { textContent: now
       ? "Each purchase you add cuts a notch in this month\u2019s stick."
@@ -173,14 +173,13 @@ function emptyMonth(data) {
 
 function renderSpending(data) {
   spendingData = data;
-  const current = today().slice(0, 7);
   const before = monthOnly(data.previous_month);
   if (!data.by_category.some(c => c.category === categoryFilter)) {
     categoryFilter = null;
   }
   $("month-name").textContent =
     `${monthOnly(data.month)} ${data.month.slice(0, 4)}`;
-  $("month-next").disabled = data.month >= current;
+  $("month-next").disabled = data.month >= lastMonth();
   showTotal($("month-total"), data.total_cents);
   $("month-compare").textContent = data.previous_total_cents
     ? `${before} came to ${rupees(data.previous_total_cents)}`

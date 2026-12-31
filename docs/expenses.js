@@ -10,6 +10,10 @@ const spentIn = month =>
 const spentTotal = rows =>
   rows.reduce((sum, r) => sum + r.amount_cents, 0);
 
+// This month, or a later one that already has a purchase.
+const lastMonth = () => store.expenses.map(e => e.date.slice(0, 7))
+  .reduce((last, m) => m > last ? m : last, today().slice(0, 7));
+
 // From the text alone: a local Date would shift with the time zone.
 function monthBefore(month) {
   const [year, number] = month.split("-").map(Number);
@@ -50,7 +54,8 @@ function recordPurchase(data, row, shares) {
   for (const share of shares) {
     data.entries.push({ id: data.next_entry_id++, kind: "loan",
       name: share.name, amount_cents: share.amount_cents, date: row.date,
-      note: entryNote("Split", row), created_at: timestamp() });
+      note: entryNote("Split", row), created_at: timestamp(),
+      ...(mine > 0 ? { expense_id: row.id } : {}) });
   }
   if (mine <= 0) return null;
   const { id, category, date, note, created_at } = row;
@@ -66,8 +71,35 @@ function recordFriendPaid(data, row, payer) {
   data.expenses.push(expense);
   data.entries.push({ id: data.next_entry_id++, kind: "debt", name: payer,
     amount_cents: row.amount_cents, date: row.date,
-    note: entryNote("Paid for you", row), created_at: timestamp() });
+    note: entryNote("Paid for you", row), created_at: timestamp(),
+    expense_id: row.id });
   return expenseJson(expense);
+}
+
+// What a purchase left under Coming back. Entries from before expense_id was
+// kept are matched by when and how they were written, and only if they add up
+// to exactly what this purchase should have left.
+function entriesOf(data, row) {
+  const linked = data.entries.filter(e => e.expense_id === row.id);
+  if (linked.length || !(row.paid_by || row.paid_cents)) return linked;
+  const [kind, prefix, total] = row.paid_by
+    ? ["debt", "Paid for you", row.amount_cents]
+    : ["loan", "Split", row.paid_cents - row.amount_cents];
+  const loose = data.entries.filter(e => !e.expense_id && e.kind === kind &&
+    e.note.startsWith(`${prefix}: `));
+  const note = entryNote(prefix, row);
+  return [loose.filter(e => e.created_at === row.created_at),
+    loose.filter(e => e.date === row.date && e.note === note)]
+    .find(found => spentTotal(found) === total) ?? [];
+}
+
+// The purchase never happened, so nobody owes anything for it either.
+async function deleteExpense(id) {
+  await change(data => {
+    dropEntries(data, entriesOf(data, findRow(data.expenses, id)));
+    data.expenses = data.expenses.filter(r => r.id !== id);
+  });
+  return null;
 }
 
 // Kept apart from the purchase: only a waiting payment stores these.

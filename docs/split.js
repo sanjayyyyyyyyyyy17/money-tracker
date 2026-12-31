@@ -68,7 +68,7 @@ function removeFriend(row) {
 
 function friendRow() {
   const name = el("input", { type: "text", placeholder: "Name",
-    maxLength: 100, autocomplete: "off" });
+    enterKeyHint: "done", maxLength: 100, autocomplete: "off" });
   name.setAttribute("aria-label", "Friend's name");
   name.setAttribute("list", "people-names");
   const share = el("input", { type: "text", className: "share",
@@ -120,7 +120,7 @@ function showFriendPaid(on) {
 
 function openPaidBy() {
   const name = el("input", { type: "text", id: "paid-by", maxLength: 100,
-    autocomplete: "off" });
+    enterKeyHint: "done", autocomplete: "off" });
   name.setAttribute("list", "people-names");
   $("purchase-split").replaceChildren(el("section", {},
     el("label", {}, el("span", { textContent: "Who paid?" }), name),

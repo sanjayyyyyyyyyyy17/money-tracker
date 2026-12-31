@@ -22,10 +22,11 @@ function renderBackupStatus() {
   }
   if (!isDate(last)) last = null;
   const records = store.entries.length + store.expenses.length;
-  const stale = !last || (records > 0 &&
+  const stale = records > 0 && (!last ||
     (Date.parse(today()) - Date.parse(last)) / DAY_MS > STALE_BACKUP_DAYS);
   const line = $("last-backup");
-  line.textContent = last ? `Last backup: ${last}` : "No backup yet";
+  line.textContent = last ? `Last backup: ${shortDate(last)}`
+    : "No backup yet";
   line.className = stale ? "error" : "muted";
 }
 
@@ -59,8 +60,9 @@ function closeExport() {
   $("export-save").hidden = true;
 }
 
-const exportError = failure => failure.message === WRONG_PIN
-  ? WRONG_PIN : "Couldn't export the backup: " + failure.message;
+const exportError = ({ message }) => [WRONG_PIN, NO_PIN].includes(message)
+  ? message : "Couldn't export the backup: " + message;
+const counted = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // Step one builds the file. Sharing it needs a fresh tap, so it is step two.
 async function exportBackup(event) {
@@ -112,6 +114,7 @@ async function saveBackup() {
 }
 
 async function decryptBackup(pin, backup) {
+  if (!pin) throw new Error(NO_PIN);
   const damaged = "it is damaged or incomplete";
   const iterations = backup.kdf?.iterations;
   if (!Number.isSafeInteger(iterations) || iterations <= 0) {
@@ -136,10 +139,11 @@ async function applyBackup(raw) {
     $("backup-error").textContent = INVALID_BACKUP + failure.message;
     return;
   }
+  const what = counted(data.entries.length, "entry", "entries") + " and " +
+    counted(data.expenses.length + data.payments.length, "purchase",
+      "purchases");
   if (!dataKey || !confirm("Replace everything on this phone with " +
-      `${data.entries.length} entries and ` +
-      `${data.expenses.length + data.payments.length} ` +
-      "purchases from the backup?")) return;
+      `${what} from the backup?`)) return;
   try {
     await change(next => { Object.assign(next, data); });
   } catch (failure) {
@@ -147,9 +151,11 @@ async function applyBackup(raw) {
     return;
   }
   await load();
+  if (dataKey) $("backup-done").textContent = `Restored ${what}.`;
 }
 
 function closeImport() {
+  $("backup-done").textContent = "";
   pendingBackup = null;
   $("import-pin").value = "";
   $("import-form").hidden = true;

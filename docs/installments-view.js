@@ -159,11 +159,15 @@ function openPlan({ id, outstanding_cents, plan }) {
   planSheet.open();
 }
 
-const payInstallment = ({ id, plan }, error) => payDue([], error, async () => {
-  await api("POST", `/api/entries/${id}/repayments`,
-    { amount: typedAmount(plan.next.left_cents), date: today(), note: "" });
-  await load();
-});
+function payInstallment({ id, kind, name, plan: { next } }, error) {
+  const text = `${rupees(next.left_cents)} ` +
+    `${kind === "loan" ? "from" : "to"} ${name} recorded`;
+  return payDue([], error, text, async () => {
+    await api("POST", `/api/entries/${id}/repayments`,
+      { amount: typedAmount(next.left_cents), date: today(), note: "" });
+    await load();
+  });
+}
 
 function dueEntryRow(entry, error) {
   const { id, kind, name, note, plan: { next, count } } = entry;

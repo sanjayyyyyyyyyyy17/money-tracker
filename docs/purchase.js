@@ -106,13 +106,22 @@ $("purchase-form").onsubmit = event => {
     if (!await api("POST", "/api/expenses", body)) showPanel("back");
   }, $("purchase-date").value.slice(0, 7));
 };
-function deleteQuestion({ paid_cents, paid_by }) {
-  if (paid_by) {
-    return "Delete this purchase? What you owe stays under Coming back.";
+
+// Says what goes with the purchase, or stays when it can't be told apart.
+function deleteQuestion({ id, paid_cents, paid_by }) {
+  const ask = "Delete this purchase?";
+  const rows = entriesOf(store, findRow(store.expenses, id));
+  if (!rows.length) {
+    if (!paid_by && !paid_cents) return ask;
+    return `${ask} Anything ${paid_by ? "you owe" : "your friends owe"} ` +
+      "for it stays under Coming back.";
   }
-  return paid_cents
-    ? "Delete this purchase? What your friends owe stays under Coming back."
-    : "Delete this purchase?";
+  const names = rows.map(r => `${r.name} ${rupees(r.amount_cents)}`);
+  const back = rows.reduce((sum, r) => sum + entryJson(store, r).repaid_cents,
+    0);
+  return `${ask} ${paid_by ? "What you owe" : "What your friends owe"} for ` +
+    `it is deleted too: ${names.join(", ")}.` +
+    (back ? ` ${rupees(back)} of that was already paid back.` : "");
 }
 
 $("purchase-delete").onclick = () => {
@@ -121,3 +130,4 @@ $("purchase-delete").onclick = () => {
 };
 $("add-purchase").onclick = () => openPurchase(null);
 $("sheet-close").onclick = closePurchase;
+closeOnOutsideTap($("sheet"), closePurchase);

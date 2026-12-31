@@ -8,6 +8,7 @@ const IV_BYTES = 12;
 const DATA_AAD = "money-tracker-data-v1";
 const FACE_INFO = "money-tracker face unlock v1";
 const WRONG_PIN = "Wrong PIN";
+const NO_PIN = "Enter your PIN";
 const B64_CHUNK = 0x8000;
 
 const utf8 = text => new TextEncoder().encode(text);
@@ -61,6 +62,7 @@ async function wrapWithPin(pin, raw) {
 
 // Returns the raw data key. The caller zeroes it when done.
 async function unwrapWithPin(pin, wrap) {
+  if (!pin) throw new Error(NO_PIN);
   const kek = await pinKey(pin, fromB64(wrap.salt), wrap.iterations);
   try {
     return await unseal(kek, wrap);

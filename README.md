@@ -36,12 +36,13 @@ A purchase can be split with friends. Your share counts as spending; each
 friend's share is added to Coming back as money lent. With "All for them",
 the whole amount is lent and nothing is added to your spending. With "A friend
 paid for me", the purchase counts as your spending and as money you owe.
+Deleting a purchase also deletes what is owed for it.
 
 Things bought at least twice in the last 60 days show as buttons that fill in
 the form. A purchase can repeat every week, month or year: it shows under
 "Due now" when it falls due and is recorded only when you confirm it, and the
 next one uses the last amount. Monthly limits can be set for everything and
-for each category.
+for each category. Tapping Paid or Skip shows what was recorded, with an Undo.
 
 ### Coming back
 

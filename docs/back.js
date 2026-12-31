@@ -1,6 +1,7 @@
 // The Coming back screen: one line per friend and per investment.
 const SEARCH_FROM = 6;
 let backPeople = [];
+let shownQuery = "";
 
 function shortDate(date) {
   const month = MONTHS[Number(date.slice(5, 7)) - 1].slice(0, 3);
@@ -34,25 +35,25 @@ function nextOfPerson({ net_cents, loans, debts }) {
 function personLine(person) {
   const open = () => openPerson(person.key);
   if (!person.open) {
-    return iconLine("settled", person.name, "Settled", "", open);
+    return openLine("settled", person.name, "Settled", "", open);
   }
   const { icon, detail } = standing(person);
   const next = nextOfPerson(person);
   const due = next ? `, ${next.due ? "" : "next "}${nextAmount(next)}` : "";
-  return iconLine(icon, person.name, detail + due,
+  return openLine(icon, person.name, detail + due,
     rupees(Math.abs(person.net_cents)), open);
 }
 
 function investmentLine(entry) {
   const open = () => openEntry(entry.id);
   if (entry.status === "settled") {
-    return iconLine("settled", entry.name, "All back",
+    return openLine("settled", entry.name, "All back",
       rupees(entry.amount_cents), open);
   }
   const detail = entry.repaid_cents
     ? `${rupees(entry.repaid_cents)} of ${rupees(entry.amount_cents)} is back`
     : shortDate(entry.date);
-  return iconLine("investment", entry.name, detail,
+  return openLine("investment", entry.name, detail,
     rupees(entry.outstanding_cents), open);
 }
 
@@ -65,7 +66,7 @@ const backSection = (title, rows) => rows.length
 
 function emptyBack() {
   return el("div", { className: "empty" },
-    el("img", { src: "./art/no-entries.svg?v=10", alt: "" }),
+    el("img", { src: "./art/no-entries.svg?v=11", alt: "" }),
     el("h2", { textContent: "Nothing to come back yet" }),
     el("p", { textContent: "Add money you've lent, owe or invested. " +
       "Each return joins the stick back together." }));
@@ -83,8 +84,12 @@ function renderBackLists() {
     investments.filter(e => e.status === "open").map(investmentLine)));
   const settled = [...people.filter(p => !p.open).map(personLine),
     ...investments.filter(e => e.status === "settled").map(investmentLine)];
+  // Left as the person had it, except that a search opens it for a while.
+  const open = query !== "" || (shownQuery === "" &&
+    Boolean($("back-settled").querySelector("details")?.open));
+  shownQuery = query;
   $("back-settled").replaceChildren(...(settled.length ? [el("details",
-    { open: Boolean(query) },
+    { open },
     el("summary", { textContent: `Settled (${settled.length})` }),
     ...settled)] : []));
   if (!state.entries.length) {

@@ -18,7 +18,7 @@
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./app.css?v=10">
+<link rel="stylesheet" href="./app.css?v=11">
 </head>
 <body>
 <main>
@@ -28,7 +28,7 @@
   <p class="error" id="storage-banner"></p>
   <p class="error" id="banner"></p>
   <section id="landing" hidden>
-    <img src="./art/landing.svg?v=10" alt="">
+    <img src="./art/landing.svg?v=11" alt="">
     <h1>What you spent.<br>What comes back.</h1>
     <p>Your spending, the money you've lent and your investments. Kept only
       on this phone.</p>
@@ -210,6 +210,7 @@
       </div>
     </form>
     <p class="error" id="backup-error"></p>
+    <p class="muted" id="backup-done" role="status"></p>
   </section>
   <section class="box">
     <h2>Erase</h2>
@@ -221,6 +222,7 @@
     </div>
   </section>
   </section>
+  <div id="undo" role="status"></div>
   <nav id="nav" aria-label="Sections">
     <button type="button" data-panel="spending"
             data-icon="spending">Spending</button>
@@ -248,7 +250,7 @@
           <input id="purchase-date" type="date"></label>
         <label><span>Note (optional)</span>
           <input id="purchase-note" type="text" maxlength="500"
-                 autocomplete="off"></label>
+                 enterkeyhint="done" autocomplete="off"></label>
       </div>
       <label id="purchase-repeat" class="choice"><span>Repeats</span>
         <select id="purchase-every">
@@ -281,7 +283,7 @@
   </dialog>
   <dialog id="ask" aria-labelledby="ask-title">
     <h2 id="ask-title">Did the payment go through?</h2>
-    <p class="total long" id="ask-amount"></p>
+    <p class="total" id="ask-amount"></p>
     <p class="aside" id="ask-what"></p>
     <p class="aside" id="ask-copied"></p>
     <p class="error" id="ask-error" role="alert"></p>
@@ -295,35 +297,36 @@
   </dialog>
   </div>
 </main>
-<script src="./icons.js?v=10"></script>
-<script src="./check.js?v=10"></script>
-<script src="./repeats.js?v=10"></script>
-<script src="./installments.js?v=10"></script>
-<script src="./limits.js?v=10"></script>
-<script src="./vault.js?v=10"></script>
-<script src="./store.js?v=10"></script>
-<script src="./expenses.js?v=10"></script>
-<script src="./people.js?v=10"></script>
-<script src="./faceid.js?v=10"></script>
-<script src="./app.js?v=10"></script>
-<script src="./sheets.js?v=10"></script>
-<script src="./spending.js?v=10"></script>
-<script src="./purchase.js?v=10"></script>
-<script src="./split.js?v=10"></script>
-<script src="./pay.js?v=10"></script>
-<script src="./limitstick.js?v=10"></script>
-<script src="./usual.js?v=10"></script>
-<script src="./repeats-view.js?v=10"></script>
-<script src="./limits-view.js?v=10"></script>
-<script src="./returnstick.js?v=10"></script>
-<script src="./back.js?v=10"></script>
-<script src="./person.js?v=10"></script>
-<script src="./entry.js?v=10"></script>
-<script src="./installments-view.js?v=10"></script>
-<script src="./backup.js?v=10"></script>
-<script src="./security.js?v=10"></script>
-<script src="./setup.js?v=10"></script>
-<script src="./landing.js?v=10"></script>
-<script src="./lock.js?v=10"></script>
+<script src="./icons.js?v=11"></script>
+<script src="./check.js?v=11"></script>
+<script src="./repeats.js?v=11"></script>
+<script src="./installments.js?v=11"></script>
+<script src="./limits.js?v=11"></script>
+<script src="./vault.js?v=11"></script>
+<script src="./store.js?v=11"></script>
+<script src="./expenses.js?v=11"></script>
+<script src="./people.js?v=11"></script>
+<script src="./faceid.js?v=11"></script>
+<script src="./app.js?v=11"></script>
+<script src="./sheets.js?v=11"></script>
+<script src="./undo.js?v=11"></script>
+<script src="./spending.js?v=11"></script>
+<script src="./purchase.js?v=11"></script>
+<script src="./split.js?v=11"></script>
+<script src="./pay.js?v=11"></script>
+<script src="./limitstick.js?v=11"></script>
+<script src="./usual.js?v=11"></script>
+<script src="./repeats-view.js?v=11"></script>
+<script src="./limits-view.js?v=11"></script>
+<script src="./returnstick.js?v=11"></script>
+<script src="./back.js?v=11"></script>
+<script src="./person.js?v=11"></script>
+<script src="./entry.js?v=11"></script>
+<script src="./installments-view.js?v=11"></script>
+<script src="./backup.js?v=11"></script>
+<script src="./security.js?v=11"></script>
+<script src="./setup.js?v=11"></script>
+<script src="./landing.js?v=11"></script>
+<script src="./lock.js?v=11"></script>
 </body>
 </html>

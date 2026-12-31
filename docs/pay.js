@@ -130,7 +130,7 @@ function splitText({ amount_cents, shares }) {
 function openAsk(payment) {
   askingAbout = payment;
   const category = CATEGORY_NAMES[payment.category];
-  $("ask-amount").textContent = rupees(payment.amount_cents);
+  sheetTotal(payment.amount_cents, $("ask-amount"));
   const what = payment.note ? `${payment.note}, ${category}` : category;
   $("ask-what").textContent = what + splitText(payment);
   $("ask-copied").textContent = "";
@@ -222,6 +222,7 @@ for (const [id, app] of Object.entries(UPI_APPS)) {
 $("purchase-pay").onclick = payNow;
 $("pay-app-change").onclick = () => openChooser(null);
 $("pay-apps-close").onclick = () => $("pay-apps").close();
+closeOnOutsideTap($("pay-apps"), () => $("pay-apps").close());
 $("ask-yes").onclick = () => {
   const { id, date } = askingAbout;
   answerAsk(async () => {

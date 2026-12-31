@@ -157,13 +157,19 @@ async function createRepayment(entryId, body) {
   });
 }
 
+// Entries go together with what was paid back on them.
+function dropEntries(data, rows) {
+  const ids = new Set(rows.map(r => r.id));
+  data.entries = data.entries.filter(r => !ids.has(r.id));
+  data.repayments = data.repayments.filter(r => !ids.has(r.entry_id));
+}
+
 async function deleteRow(table, id) {
+  if (table === "expenses") return deleteExpense(id);
   await change(data => {
-    findRow(data[table], id);
-    data[table] = data[table].filter(r => r.id !== id);
-    if (table === "entries") {
-      data.repayments = data.repayments.filter(r => r.entry_id !== id);
-    }
+    const row = findRow(data[table], id);
+    if (table === "entries") dropEntries(data, [row]);
+    else data[table] = data[table].filter(r => r.id !== id);
   });
   return null;
 }

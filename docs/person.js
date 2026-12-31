@@ -7,33 +7,38 @@ let shownPerson = null;
 const isOpen = entry => entry.status === "open";
 
 function entryTitle({ kind, name, note }) {
+  if (kind === "investment") return name;
   const text = note.replace(/^(Split|Paid for you): /, "");
-  if (text) return text;
-  return { loan: "Money lent", debt: "Money owed", investment: name }[kind];
+  return text || (kind === "loan" ? "Money lent" : "Money owed");
 }
 
 function personEntryLine(entry, icon) {
   const open = () => openEntry(entry.id);
   if (!isOpen(entry)) {
-    return iconLine("settled", entryTitle(entry), shortDate(entry.date),
+    return openLine("settled", entryTitle(entry), shortDate(entry.date),
       rupees(entry.amount_cents), open);
   }
   const { plan } = entry;
   const back = plan ? `, ${plan.done} of ${plan.count} paid`
     : entry.repaid_cents ? `, ${rupees(entry.repaid_cents)} of ` +
       `${rupees(entry.amount_cents)} back` : "";
-  return iconLine(icon, entryTitle(entry), shortDate(entry.date) + back,
+  return openLine(icon, entryTitle(entry), shortDate(entry.date) + back,
     rupees(entry.outstanding_cents), open);
 }
 
-function personLists({ loans, debts }) {
+// A single open entry can be changed right here; of several, one is chosen.
+function personLists({ loans, debts }, error) {
+  const open = [...loans, ...debts].filter(isOpen);
   const group = (title, entries, icon) => entries.length ? [
     el("h3", { className: "day", textContent: title }),
     ...entries.map(e => personEntryLine(e, icon))] : [];
   const settled = [...loans, ...debts].filter(e => !isOpen(e))
     .sort((a, b) => byDate(b, a));
-  return [...group("They owe you", loans.filter(isOpen), "money-lent"),
+  return [...(open.length > 1 ? [asideLine(
+    "Tap one to edit it, delete it or set installments.")] : []),
+    ...group("They owe you", loans.filter(isOpen), "money-lent"),
     ...group("You owe them", debts.filter(isOpen), "owed"),
+    ...(open.length === 1 ? [entryActions(open[0], error)] : []),
     ...(settled.length ? [el("details", {},
       el("summary", { textContent: `Settled (${settled.length})` }),
       ...settled.map(e => personEntryLine(e)))] : [])];
@@ -73,11 +78,12 @@ function renderPerson(person) {
   const error = errorLine();
   personSheet.title.textContent = name;
   personSheet.body.replaceChildren(
-    el("p", { className: "total long", textContent: rupees(Math.abs(net)) }),
+    sheetTotal(Math.abs(net)),
     asideLine(where),
     ...(owed && owing ? [asideLine(
       `They owe ${rupees(owed)}. You owe ${rupees(owing)}.`)] : []),
-    error, ...personActions(person, error), ...personLists(person));
+    error, ...personActions(person, error),
+    ...personLists(person, error));
 }
 
 function openPerson(key) {
@@ -91,7 +97,7 @@ function openPerson(key) {
 function refreshPerson(people) {
   if (!personSheet.dialog.open) return;
   const person = people.find(p => p.key === shownPerson);
-  if (person) renderPerson(person);
+  if (person) redraw(personSheet, () => renderPerson(person));
   else personSheet.close();
 }
 

@@ -6,10 +6,9 @@ const formSheet = makeSheet("form-sheet");
 let shownEntry = null;
 
 // Asks first, deletes, then shows what is left.
-function deleteLink(question, url, error, className = "link",
-  textContent = "Delete") {
+function deleteLink(question, url, error, className = "link") {
   const button = el("button", { type: "button", className,
-    textContent, onclick: () => {
+    textContent: "Delete", onclick: () => {
       if (!confirm(question)) return;
       runSheetAction([button], error, async () => {
         await api("DELETE", url);
@@ -47,34 +46,42 @@ function recordFor(entry) {
       api("POST", `/api/entries/${entry.id}/repayments`, values) });
 }
 
+function deleteEntryQuestion({ kind, name, amount_cents, repayments }) {
+  const what = { loan: "you lent", debt: "you owe", investment: "in" }[kind];
+  return `Delete the ${rupees(amount_cents)} ${what} ${name}?` +
+    (repayments.length ? " What was paid back on it is deleted too." : "");
+}
+
+// What can be changed about one entry, shown wherever it stands alone.
+function entryActions(entry, error) {
+  const { id, kind, status } = entry;
+  const button = (textContent, onclick) =>
+    el("button", { type: "button", textContent, onclick });
+  return el("div", { className: "entry-actions" },
+    button("Edit", () => openEntryForm(entry)),
+    ...(status === "open" && kind !== "investment"
+      ? [button("Installments", () => openPlan(entry))] : []),
+    deleteLink(deleteEntryQuestion(entry), `/api/entries/${id}`, error,
+      "danger-text"));
+}
+
 function renderEntry(entry) {
-  const { id, kind, name, date, status, plan } = entry;
+  const { kind, name, date, status, plan } = entry;
   const investment = kind === "investment";
-  const title = investment ? name : entryTitle(entry);
   const open = status === "open";
   const error = errorLine();
   const record = open ? [el("button", { type: "button",
     className: "primary wide", textContent:
       kind === "debt" ? "Record a payment" : "Record a return",
     onclick: () => recordFor(entry) })] : [];
-  const and = kind === "debt" ? "payments" : "returns";
-  entrySheet.title.textContent = title;
+  entrySheet.title.textContent = entryTitle(entry);
   entrySheet.body.replaceChildren(
-    el("p", { className: "total long", textContent:
-      rupees(open ? entry.outstanding_cents : entry.amount_cents) }),
+    sheetTotal(open ? entry.outstanding_cents : entry.amount_cents),
     asideLine(entryStanding(entry)),
     asideLine(investment ? shortDate(date) : `${shortDate(date)}, ${name}`),
     ...(plan?.next ? [asideLine(nextText(plan))] : []),
-    error, ...record, ...(plan ? [installmentList(plan)] : []),
-    ...returnRows(entry, error),
-    el("div", { className: "row" },
-      el("button", { type: "button", className: "link", textContent: "Edit",
-        onclick: () => openEntryForm(entry) }),
-      ...(open && !investment ? [el("button", { type: "button",
-        className: "link", textContent: "Installments",
-        onclick: () => openPlan(entry) })] : []),
-      deleteLink(`Delete "${title}" and its ${and}?`, `/api/entries/${id}`,
-        error, "link danger-text", "Delete entry")));
+    error, ...record, entryActions(entry, error),
+    ...(plan ? [installmentList(plan)] : []), ...returnRows(entry, error));
 }
 
 function openEntry(id) {
@@ -86,14 +93,14 @@ function openEntry(id) {
 function refreshEntry() {
   if (!entrySheet.dialog.open) return;
   const entry = state.entries.find(e => e.id === shownEntry);
-  if (entry) renderEntry(entry);
+  if (entry) redraw(entrySheet, () => renderEntry(entry));
   else entrySheet.close();
 }
 
 // The three kinds as tiles, and the name field that follows the choice.
 function kindAndName(kind, value, changed) {
   const input = el("input", { type: "text", maxLength: 100,
-    autocomplete: "off", value });
+    enterKeyHint: "done", autocomplete: "off", value });
   const caption = el("span", {});
   let chosen = kind;
   const show = () => {
@@ -154,6 +161,7 @@ function openEntryForm(entry) {
   formSheet.title.textContent = entry ? "Edit" : "Add money";
   formSheet.body.replaceChildren(form);
   formSheet.open();
+  if (!entry) amount.node.querySelector("input").focus();
 }
 
 formSheet.dialog.addEventListener("close", () => {

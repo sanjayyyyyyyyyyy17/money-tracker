@@ -34,7 +34,14 @@ function showTotal(node, cents) {
   const total = rupees(cents);
   node.textContent = total;
   node.classList.toggle("long", total.length > 9);
-  node.classList.toggle("longer", total.length > 13);
+  node.classList.toggle("longer", total.length > 12);
+}
+
+// The amount at the top of a sheet, never larger than the page's own total.
+function sheetTotal(cents, node = el("p", { className: "total" })) {
+  showTotal(node, cents);
+  node.classList.add("long");
+  return node;
 }
 
 // A row that opens something: icon, title with a detail under it, and a sum.
@@ -47,6 +54,14 @@ function iconLine(icon, title, detail, sum, onclick) {
     el("span", { className: "sum", textContent: sum }));
 }
 
+// The same row with an arrow, where there is more to do behind it.
+function openLine(...row) {
+  const line = iconLine(...row);
+  line.classList.add("opens");
+  line.append(svgIcon("next"));
+  return line;
+}
+
 async function load() {
   if (!dataKey) return;
   try {
@@ -54,6 +69,7 @@ async function load() {
     const { people } = await api("GET", "/api/people");
     if (!dataKey) return;
     state.entries = data.entries;
+    dropOldUndo();
     renderBack(data, people);
     refreshPerson(people);
     refreshEntry();

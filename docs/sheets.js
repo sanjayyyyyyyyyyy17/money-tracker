@@ -3,6 +3,26 @@ const sheets = [];
 const peopleNames = el("datalist", { id: "people-names" });
 $("app").append(peopleNames);
 
+// A tap beside a sheet closes it, unless something was typed into it.
+function closeOnOutsideTap(dialog, close) {
+  let typed = false;
+  dialog.addEventListener("input", () => { typed = true; });
+  dialog.addEventListener("close", () => { typed = false; });
+  dialog.addEventListener("click", ({ target, clientX: x, clientY: y }) => {
+    if (target !== dialog || typed) return;
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    if (x < left || x > right || y < top || y > bottom) close();
+  });
+}
+
+// The keyboard's return key puts the keyboard away. It must not save a form
+// that is still being filled in.
+document.addEventListener("keydown", event => {
+  if (event.key !== "Enter" || !event.target.matches("dialog input")) return;
+  event.preventDefault();
+  event.target.blur();
+});
+
 // Closing by any route empties the sheet, so no name stays in the page.
 function makeSheet(id) {
   const title = el("h2", { id: `${id}-title` });
@@ -26,6 +46,7 @@ function makeSheet(id) {
       empty();
     } };
   shut.onclick = sheet.close;
+  closeOnOutsideTap(dialog, sheet.close);
   // The event comes late: the sheet may have been opened again by then.
   dialog.addEventListener("close", () => {
     if (!dialog.open) empty();
@@ -36,6 +57,14 @@ function makeSheet(id) {
 }
 
 const closeSheets = () => sheets.forEach(sheet => sheet.close());
+
+// Draws a sheet again after a change, with its list still open if it was.
+function redraw({ body }, render) {
+  const open = body.querySelector("details")?.open;
+  render();
+  const list = body.querySelector("details");
+  if (open && list) list.open = true;
+}
 
 // Resolves to whether it worked. The buttons stay off while it runs.
 async function runSheetAction(buttons, errorNode, action) {
@@ -84,7 +113,7 @@ function amountField(value, caption = "Amount") {
 function dateAndNote(day, text) {
   const date = el("input", { type: "date", value: day });
   const note = el("input", { type: "text", maxLength: 500,
-    autocomplete: "off", value: text });
+    enterKeyHint: "done", autocomplete: "off", value: text });
   const node = el("div", { className: "pair" }, labelled("Date", date),
     labelled("Note (optional)", note));
   return { node, date, note };

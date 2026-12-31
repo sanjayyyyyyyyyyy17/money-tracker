@@ -55,8 +55,10 @@ function showWait() {
       return;
     }
     $("unlock-pin").disabled = true;
+    const seconds = Math.ceil(left / TICK_MS);
     $("lock-error").textContent = "Too many wrong PINs. Try again in " +
-      `${Math.ceil(left / TICK_MS)} s`;
+      (seconds > 60 ? `${Math.floor(seconds / 60)} min ` : "") +
+      `${seconds > 60 ? seconds % 60 : seconds} s`;
   };
   countdown = setInterval(tick, TICK_MS);
   tick();
@@ -224,6 +226,7 @@ function lock(tryFace = false) {
     "last-backup"]) {
     $(id).replaceChildren();
   }
+  hideUndo();
   clearBack();
   clearSpending();
   closeImport();
