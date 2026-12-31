@@ -68,7 +68,6 @@ function showApp() {
   $("landing").hidden = true;
   $("lock-view").hidden = true;
   $("app").hidden = false;
-  $("lock-button").hidden = false;
   $("unlock-pin").value = "";
   load().then(askNext);
   renderSecurity();
@@ -221,7 +220,6 @@ function lock(tryFace = false) {
   store = emptyData();
   state.entries = [];
   $("app").hidden = true;
-  $("lock-button").hidden = true;
   for (const id of ["banner", "storage-banner", "backup-error",
     "last-backup"]) {
     $(id).replaceChildren();
@@ -295,6 +293,5 @@ $("use-pin").onclick = () => {
 $("forgot").onclick = () => {
   $("forgot-help").hidden = !$("forgot-help").hidden;
 };
-$("lock-button").onclick = () => lock();
 $("lock-now").onclick = () => lock();
 boot(true);

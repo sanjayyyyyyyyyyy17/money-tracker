@@ -1,7 +1,7 @@
 @font-face { font-family: "Hazel Notch"; font-display: block;
-             src: url("./fonts/HazelNotch.woff2?v=8") format("woff2"); }
+             src: url("./fonts/HazelNotch.woff2?v=9") format("woff2"); }
 @font-face { font-family: "Ledger Text"; font-weight: 200 900;
-             src: url("./fonts/LedgerText.woff2?v=8") format("woff2"); }
+             src: url("./fonts/LedgerText.woff2?v=9") format("woff2"); }
 :root { --paper: #F6F7F4; --white: #FFF; --line: #D8DCD1; --ink: #20241C;
         --bark: #5A6052; --leaf: #4F5D2F; --leaf-dark: #3E4A24;
         --tint: #E8ECDD; --wood: #E3D6BC; --brick: #9A3324;
@@ -42,13 +42,11 @@ button.wide { display: flex; justify-content: center; align-items: center;
               gap: 8px; width: 100%; min-height: 52px; }
 button.danger { color: var(--brick); border-color: var(--brick); }
 button.danger:hover { background: #F5E9E6; }
-button.link, button.quiet, button.icon { border-color: transparent; }
+button.link, button.icon { border-color: transparent; }
 button.link { min-width: 44px; padding: 0; color: var(--leaf);
               text-decoration: underline; text-underline-offset: 3px; }
 button.link:hover { background: none; color: var(--leaf-dark); }
 button.link.danger-text { color: var(--brick); }
-button.quiet { display: flex; align-items: center; gap: 6px;
-               margin-right: -12px; padding: 0 12px; }
 button.icon { display: grid; place-items: center; width: 44px; padding: 0; }
 button:disabled { opacity: .4; cursor: default; }
 button:disabled:hover { background: transparent; }

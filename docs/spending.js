@@ -164,7 +164,7 @@ function purchaseDays(expenses) {
 function emptyMonth(data) {
   const now = data.month === today().slice(0, 7);
   return el("div", { className: "empty" },
-    el("img", { src: "./art/spending.svg?v=8", alt: "" }),
+    el("img", { src: "./art/spending.svg?v=9", alt: "" }),
     el("h2", { textContent: `Nothing spent in ${monthOnly(data.month)}` }),
     el("p", { textContent: now
       ? "Each purchase you add cuts a notch in this month\u2019s stick."
