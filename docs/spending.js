@@ -141,8 +141,15 @@ function moneyLine(row, detail, onclick) {
     el("span", { className: "sum", textContent: rupees(row.amount_cents) }));
 }
 
-const purchaseRow = expense => moneyLine(expense,
-  expense.note ? CATEGORY_NAMES[expense.category] : "",
+// The category is already the title of a purchase without a note.
+function purchaseDetail({ category, note, paid_cents }) {
+  const name = note ? CATEGORY_NAMES[category] : "";
+  if (!paid_cents) return name;
+  const share = `your share of ${rupees(paid_cents)}`;
+  return name ? `${name}, ${share}` : "Y" + share.slice(1);
+}
+
+const purchaseRow = expense => moneyLine(expense, purchaseDetail(expense),
   () => openPurchase(expense));
 
 function purchaseDays(expenses) {
@@ -161,7 +168,7 @@ function purchaseDays(expenses) {
 function emptyMonth(data) {
   const now = data.month === today().slice(0, 7);
   return el("div", { className: "empty" },
-    el("img", { src: "./art/spending.svg?v=5", alt: "" }),
+    el("img", { src: "./art/spending.svg?v=6", alt: "" }),
     el("h2", { textContent: `Nothing spent in ${monthOnly(data.month)}` }),
     el("p", { textContent: now
       ? "Each purchase you add cuts a notch in this month\u2019s stick."

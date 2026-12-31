@@ -18,7 +18,7 @@
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./app.css?v=5">
+<link rel="stylesheet" href="./app.css?v=6">
 </head>
 <body>
 <main>
@@ -29,6 +29,13 @@
   </header>
   <p class="error" id="storage-banner"></p>
   <p class="error" id="banner"></p>
+  <section id="landing" hidden>
+    <img src="./art/landing.svg?v=6" alt="">
+    <h1>What you spent.<br>What comes back.</h1>
+    <p>Your spending, the money you've lent and your investments. Kept only
+      on this phone.</p>
+    <button type="button" id="landing-open" class="primary wide"></button>
+  </section>
   <section class="box" id="lock-view" hidden>
     <div id="locked" hidden>
       <h2>Money tracker is locked</h2>
@@ -237,6 +244,7 @@
           <input id="purchase-note" type="text" maxlength="500"
                  autocomplete="off"></label>
       </div>
+      <div id="purchase-split"></div>
       <p class="error" id="purchase-error" role="alert"></p>
       <div class="actions">
         <button id="purchase-save" class="wide"></button>
@@ -274,19 +282,21 @@
   </dialog>
   </div>
 </main>
-<script src="./icons.js?v=5"></script>
-<script src="./check.js?v=5"></script>
-<script src="./vault.js?v=5"></script>
-<script src="./store.js?v=5"></script>
-<script src="./expenses.js?v=5"></script>
-<script src="./faceid.js?v=5"></script>
-<script src="./app.js?v=5"></script>
-<script src="./spending.js?v=5"></script>
-<script src="./purchase.js?v=5"></script>
-<script src="./pay.js?v=5"></script>
-<script src="./backup.js?v=5"></script>
-<script src="./security.js?v=5"></script>
-<script src="./setup.js?v=5"></script>
-<script src="./lock.js?v=5"></script>
+<script src="./icons.js?v=6"></script>
+<script src="./check.js?v=6"></script>
+<script src="./vault.js?v=6"></script>
+<script src="./store.js?v=6"></script>
+<script src="./expenses.js?v=6"></script>
+<script src="./faceid.js?v=6"></script>
+<script src="./app.js?v=6"></script>
+<script src="./spending.js?v=6"></script>
+<script src="./purchase.js?v=6"></script>
+<script src="./split.js?v=6"></script>
+<script src="./pay.js?v=6"></script>
+<script src="./backup.js?v=6"></script>
+<script src="./security.js?v=6"></script>
+<script src="./setup.js?v=6"></script>
+<script src="./landing.js?v=6"></script>
+<script src="./lock.js?v=6"></script>
 </body>
 </html>

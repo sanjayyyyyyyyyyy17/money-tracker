@@ -8,12 +8,13 @@ const MAX_CENTS = 100000000000000n;
 const MAX_UNITS = 1e12;
 const MAX_NAME_CHARS = 100;
 const MAX_NOTE_CHARS = 500;
+const MAX_SHARES = 20;
 const SAVE_ERROR =
   "Couldn't save on this phone: storage is full or blocked";
 
-// 2, so that an older copy of the app refuses this data instead of silently
-// dropping the spending on its next save.
-const DATA_VERSION = 2;
+// 3, so that an older copy of the app refuses this data instead of silently
+// dropping the splits on its next save.
+const DATA_VERSION = 3;
 const emptyData = () => ({ version: DATA_VERSION, next_entry_id: 1,
   next_repayment_id: 1, next_expense_id: 1, entries: [], repayments: [],
   expenses: [], payments: [] });
@@ -94,11 +95,61 @@ const parseExpense = body => ({ category: parseCategory(body.category),
   amount_cents: parseAmount(body.amount), date: parseDate(body.date),
   note: parseNote(body.note) });
 
+// The friends' part of a purchase, as typed on the sheet.
+function parseShares(value, totalCents) {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value) || value.length > MAX_SHARES) {
+    throw new Error("Split with up to 20 people");
+  }
+  const shares = value.map(item => {
+    if (typeof item?.name !== "string" || !item.name.trim()) {
+      throw new Error("Enter each person's name");
+    }
+    return { name: parseName(item.name),
+      amount_cents: parseAmount(item.amount) };
+  });
+  if (shares.reduce((sum, s) => sum + s.amount_cents, 0) > totalCents) {
+    throw new Error("The shares add up to more than the amount");
+  }
+  return shares;
+}
+
+// What was paid in full for a purchase that was split.
+function checkPaid(row, kept, label) {
+  const paid = row.paid_cents;
+  if (paid === undefined) return kept;
+  if (!Number.isSafeInteger(paid) || paid <= kept.amount_cents ||
+      paid > Number(MAX_CENTS)) {
+    throw new Error(`${label} has a bad split`);
+  }
+  return { ...kept, paid_cents: paid };
+}
+
+// The stored shares of a waiting payment, already in cents.
+function checkShares(row, kept, label) {
+  const bad = new Error(`${label} has a bad split`);
+  const given = row.shares === undefined ? [] : row.shares;
+  if (!Array.isArray(given) || given.length > MAX_SHARES) throw bad;
+  let left = kept.amount_cents;
+  const shares = given.map(share => {
+    const cents = share?.amount_cents;
+    if (!Number.isSafeInteger(cents) || cents <= 0) throw bad;
+    left -= cents;
+    try {
+      return { name: parseName(share.name), amount_cents: cents };
+    } catch (failure) {
+      throw bad;
+    }
+  });
+  if (left < 0) throw bad;
+  return { ...kept, shares };
+}
+
 // Checks a stored or imported backup and returns a clean copy of it.
 function checkBackup(raw) {
   const fail = reason => { throw new Error(reason); };
   const isId = n => Number.isSafeInteger(n) && n > 0;
-  if (!raw || ![1, DATA_VERSION].includes(raw.version)) {
+  if (!raw || ![1, 2, DATA_VERSION].includes(raw.version)) {
     fail("unsupported version");
   }
   if (!Array.isArray(raw.entries) || !Array.isArray(raw.repayments)) {
@@ -148,8 +199,10 @@ function checkBackup(raw) {
     const base = common(row, spentIds, `${kind} ${i + 1}`);
     return { ...base, category: parseCategory(row.category) };
   };
-  const expenses = spending.map(spentRow("purchase"));
-  const payments = waiting.map(spentRow("waiting payment"));
+  const expenses = spending.map((row, i) => checkPaid(row,
+    spentRow("purchase")(row, i), `purchase ${i + 1}`));
+  const payments = waiting.map((row, i) => checkShares(row,
+    spentRow("waiting payment")(row, i), `waiting payment ${i + 1}`));
   const nextId = (given, rows) => {
     const least = rows.reduce((max, r) => Math.max(max, r.id), 0) + 1;
     return isId(given) && given >= least ? given : least;

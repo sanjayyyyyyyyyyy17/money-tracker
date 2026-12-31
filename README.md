@@ -32,9 +32,13 @@ to come back. "Already paid" records one straight away. "Pay now" copies the
 amount and opens Google Pay, PhonePe or Paytm. UPI apps report nothing back,
 so the purchase waits, uncounted, until you say whether it went through.
 
+A purchase can be split with friends. Your share counts as spending; each
+friend's share is added to Coming back as money lent. With "All for them",
+the whole amount is lent and nothing is added to your spending.
+
 ### Lock
 
-On first launch the app asks for a 4-digit PIN, and the data saved on the
+The app opens on a landing page that shows no figures. On first launch it asks for a 4-digit PIN, and the data saved on the
 phone is encrypted from then on. The app locks on every fresh launch, after
 5 minutes away, and when you tap Lock. Repeated wrong PINs make you wait.
 

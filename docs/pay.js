@@ -115,12 +115,24 @@ async function startPayment(body) {
   openUpiApp();
 }
 
+// "A", "A and B" or "A, B and C".
+const joinNames = names => names.length < 2 ? names.join("")
+  : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+
+function splitText({ amount_cents, shares }) {
+  if (!shares) return "";
+  const names = joinNames(shares.map(s => s.name));
+  const lent = shares.reduce((sum, s) => sum + s.amount_cents, 0);
+  return lent === amount_cents ? `. All for ${names}.`
+    : `. Split with ${names}.`;
+}
+
 function openAsk(payment) {
   askingAbout = payment;
   const category = CATEGORY_NAMES[payment.category];
   $("ask-amount").textContent = rupees(payment.amount_cents);
-  $("ask-what").textContent = payment.note
-    ? `${payment.note}, ${category}` : category;
+  const what = payment.note ? `${payment.note}, ${category}` : category;
+  $("ask-what").textContent = what + splitText(payment);
   $("ask-copied").textContent = "";
   $("ask-error").textContent = "";
   showPayApp();
@@ -178,7 +190,8 @@ function renderWaiting(payments) {
     el("h2", { textContent: "Waiting to confirm" }),
     el("p", { className: "aside",
       textContent: "Not counted in your total yet." }),
-    ...payments.map(p => moneyLine(p, dayName(p.date), () => openAsk(p)))]
+    ...payments.map(p => moneyLine(p,
+      dayName(p.date) + (p.shares ? ", split" : ""), () => openAsk(p)))]
     : []));
 }
 
@@ -212,7 +225,8 @@ $("pay-apps-close").onclick = () => $("pay-apps").close();
 $("ask-yes").onclick = () => {
   const { id, date } = askingAbout;
   answerAsk(async () => {
-    await api("POST", `/api/payments/${id}/confirm`);
+    // Nothing of it was your spending: show where it went instead.
+    if (!await api("POST", `/api/payments/${id}/confirm`)) showPanel("back");
     spendingMonth = date.slice(0, 7);
   });
 };

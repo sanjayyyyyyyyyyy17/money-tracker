@@ -1,6 +1,8 @@
 // Everyday spending. Kept apart from entries: spent money is not coming back.
-const expenseJson = ({ id, category, amount_cents, date, note }) =>
-  ({ id, category, amount_cents, date, note });
+const expenseJson = ({ id, category, amount_cents, date, note, paid_cents,
+  shares }) => ({ id, category, amount_cents, date, note,
+  ...(paid_cents === undefined ? {} : { paid_cents }),
+  ...(shares?.length ? { shares } : {}) });
 const spentIn = month =>
   store.expenses.filter(e => e.date.startsWith(month + "-"));
 const spentTotal = rows =>
@@ -33,19 +35,46 @@ function listExpenses(month) {
     expenses: rows.sort((a, b) => byDate(b, a)).map(expenseJson) };
 }
 
-// Waiting payments share the expense ids, so confirming one keeps its id.
-async function addSpending(table, body) {
+const splitNote = row => [...`Split: ${row.note ||
+  CATEGORY_NAMES[row.category]}`].slice(0, MAX_NOTE_CHARS).join("");
+
+// Friends' shares are money lent; only the rest is spending. Returns null
+// when nothing is left over to record as a purchase.
+function recordPurchase(data, row, shares) {
+  const mine = shares.reduce((left, s) => left - s.amount_cents,
+    row.amount_cents);
+  for (const share of shares) {
+    data.entries.push({ id: data.next_entry_id++, kind: "loan",
+      name: share.name, amount_cents: share.amount_cents, date: row.date,
+      note: splitNote(row), created_at: timestamp() });
+  }
+  if (mine <= 0) return null;
+  const { id, category, date, note, created_at } = row;
+  const expense = { id, category, amount_cents: mine, date, note, created_at,
+    ...(shares.length ? { paid_cents: row.amount_cents } : {}) };
+  data.expenses.push(expense);
+  return expenseJson(expense);
+}
+
+async function createExpense(body) {
   const values = parseExpense(body);
+  const shares = parseShares(body.shares, values.amount_cents);
+  return change(data => recordPurchase(data, { id: data.next_expense_id++,
+    ...values, created_at: timestamp() }, shares));
+}
+
+// Waiting payments share the expense ids, so confirming one keeps its id.
+// The full amount waits: nothing is split until it is confirmed.
+async function createPayment(body) {
+  const values = parseExpense(body);
+  const shares = parseShares(body.shares, values.amount_cents);
   return change(data => {
-    const row = { id: data.next_expense_id++, ...values,
+    const row = { id: data.next_expense_id++, ...values, shares,
       created_at: timestamp() };
-    data[table].push(row);
+    data.payments.push(row);
     return expenseJson(row);
   });
 }
-
-const createExpense = body => addSpending("expenses", body);
-const createPayment = body => addSpending("payments", body);
 
 const listPayments = () => ({ payments: [...store.payments]
   .sort((a, b) => a.id - b.id).map(expenseJson) });
@@ -54,8 +83,7 @@ async function confirmPayment(id) {
   return change(data => {
     const row = findRow(data.payments, id);
     data.payments = data.payments.filter(r => r.id !== id);
-    data.expenses.push(row);
-    return expenseJson(row);
+    return recordPurchase(data, row, row.shares);
   });
 }
 
@@ -64,6 +92,7 @@ async function updateExpense(id, body) {
   return change(data => {
     const row = findRow(data.expenses, id);
     Object.assign(row, values);
+    if (!(row.paid_cents > row.amount_cents)) delete row.paid_cents;
     return expenseJson(row);
   });
 }

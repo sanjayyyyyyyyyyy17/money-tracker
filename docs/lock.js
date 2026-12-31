@@ -65,6 +65,7 @@ function showWait() {
 function showApp() {
   stopCountdown();
   hiddenAt = 0;
+  $("landing").hidden = true;
   $("lock-view").hidden = true;
   $("app").hidden = false;
   $("lock-button").hidden = false;
@@ -161,6 +162,7 @@ async function autoFace(face) {
     }
   }
   endFaceRun();
+  leaveLanding();
   $("face-unlock").hidden = false;
   $("lock-note").textContent = note;
   $("unlock-pin").focus();
@@ -199,7 +201,7 @@ function showLockScreen(tryFace) {
   showFaceButton(face, tryFace);
 }
 
-// Shows setup or the lock screen, depending on whether a vault exists.
+// Shows the landing page, with setup or the lock screen ready behind it.
 function boot(tryFace) {
   let exists;
   try {
@@ -209,7 +211,7 @@ function boot(tryFace) {
       "Couldn't read the data saved on this phone: " + failure.message;
     return;
   }
-  $("lock-view").hidden = false;
+  showLanding(exists);
   if (exists) showLockScreen(tryFace);
   else showSetup();
 }
@@ -249,7 +251,11 @@ document.addEventListener("visibilitychange", () => {
     return;
   }
   if (dataKey) lockIfAway();
-  else if (hiddenAt && !$("locked").hidden) boot(true);
+  else if (hiddenAt && !$("locked").hidden) {
+    const wasOnPin = $("landing").hidden;
+    boot(true);
+    if (wasOnPin) leaveLanding();
+  }
   document.body.classList.remove("privacy");
 });
 window.addEventListener("pageshow", event => {
