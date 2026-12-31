@@ -1,0 +1,6 @@
+tracker.db
+tracker.db-*
+*.json
+money-tracker-backup*.json
+__pycache__/
+.DS_Store
