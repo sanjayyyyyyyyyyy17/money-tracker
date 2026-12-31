@@ -72,6 +72,8 @@ ICONS = {
     "spending": ("Spending", "A stick with its notches",
                  "M7.5 3H16.5V5.5L14 8L16.5 10.5V13.5L14 16L16.5 "
                  "18.5V21H7.5Z"),
+    "savings": ("Savings", "A flag with a notch",
+                "M5.5 21V3.5H19.5L15.5 8L19.5 12.5H5.5"),
     "settings": ("Settings", "Sliders with notch-shaped knobs",
                  "M2.5 7.5H12.5M18.5 7.5H21.5M15.5 4.5L18.5 "
                  "7.5L15.5 10.5L12.5 7.5ZM2.5 16.5H5.5M11.5 "

@@ -23,7 +23,8 @@ To back up, stop the server and copy `tracker.db`.
 
 `docs/` holds an offline version of the tracker that can be added to the
 iPhone Home Screen. Its data lives only on the phone, separate from
-`tracker.db`; the two do not sync.
+`tracker.db`; the two do not sync. It follows the phone's light or dark
+setting.
 
 ### Spending
 
@@ -69,6 +70,13 @@ brings up the phone's list of UPI apps. On an iPhone the page opens a "Pay
 with" panel with a button for each app. The amount is filled in, and the page
 also shows the code. The details are in the part of the link after `#`, which
 is never sent to the site.
+
+### Savings
+
+A goal is something you are saving for: a name and how much you need. Add
+money whenever you put some aside, or take it out again, and the goal's stick
+fills up as far as you have saved. The app moves no money, it only keeps
+count, and what you set aside is not counted as spending.
 
 ### Lock
 
@@ -121,7 +129,8 @@ there; entries are stored on the phone and never uploaded.
 
 After changing anything in `docs/`, bump `VERSION` in `docs/sw.js` and the
 `?v=` on every script and CSS URL in `docs/index.html`, the fonts in
-`docs/app.css` and the art in `docs/spending.js`, so phones pick up the new
-version.
+`docs/app.css` and the art in `docs/app.js` and `docs/index.html`, so phones
+pick up the new version. After changing a drawing in `docs/art`, run
+`python3 design/dark_art.py` to write its dark copy.
 
 This repository is personal: push only to the `sanjayyyyyyyyyyy17` account.

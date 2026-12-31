@@ -13,12 +13,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Money">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F6F7F4">
+<meta name="theme-color" media="(prefers-color-scheme: light)"
+      content="#F6F7F4">
+<meta name="theme-color" media="(prefers-color-scheme: dark)"
+      content="#171914">
+<meta name="color-scheme" content="light dark">
 <title>Money tracker</title>
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./app.css?v=14">
+<link rel="stylesheet" href="./app.css?v=15">
 </head>
 <body>
 <main>
@@ -28,7 +32,11 @@
   <p class="error" id="storage-banner"></p>
   <p class="error" id="banner"></p>
   <section id="landing" hidden>
-    <img src="./art/landing.svg?v=14" alt="">
+    <picture>
+      <source media="(prefers-color-scheme: dark)"
+              srcset="./art/landing-dark.svg?v=15">
+      <img src="./art/landing.svg?v=15" alt="">
+    </picture>
     <h1>What you spent.<br>What comes back.</h1>
     <p>Your spending, the money you've lent and your investments. Kept only
       on this phone.</p>
@@ -129,6 +137,14 @@
   <div id="back-investments"></div>
   <div id="back-settled"></div>
   </section>
+  <section id="panel-savings" hidden>
+  <h1>Savings</h1>
+  <p class="total" id="savings-total"></p>
+  <p class="aside" id="savings-aside"></p>
+  <button type="button" id="add-goal" class="primary wide"
+          data-icon="add">Add a goal</button>
+  <div id="goals"></div>
+  </section>
   <section id="panel-settings" hidden>
   <h1>Settings</h1>
   <section class="box" id="security">
@@ -224,7 +240,7 @@
   <section class="box">
     <h2>Erase</h2>
     <div class="muted">Deletes everything saved on this phone: purchases,
-      entries and returns.
+      entries, returns and savings goals.
       Export a backup first if you might want them back.</div>
     <div class="row">
       <button type="button" id="erase" class="danger">Erase all data</button>
@@ -237,6 +253,8 @@
             data-icon="spending">Spending</button>
     <button type="button" data-panel="back"
             data-icon="record-return">Coming back</button>
+    <button type="button" data-panel="savings"
+            data-icon="savings">Savings</button>
     <button type="button" data-panel="settings"
             data-icon="settings">Settings</button>
   </nav>
@@ -306,41 +324,43 @@
   </dialog>
   </div>
 </main>
-<script src="./icons.js?v=14"></script>
-<script src="./check.js?v=14"></script>
-<script src="./svg.js?v=14"></script>
-<script src="./dialogs.js?v=14"></script>
-<script src="./repeats.js?v=14"></script>
-<script src="./installments.js?v=14"></script>
-<script src="./limits.js?v=14"></script>
-<script src="./upi.js?v=14"></script>
-<script src="./vault.js?v=14"></script>
-<script src="./store.js?v=14"></script>
-<script src="./expenses.js?v=14"></script>
-<script src="./people.js?v=14"></script>
-<script src="./faceid.js?v=14"></script>
-<script src="./app.js?v=14"></script>
-<script src="./sheets.js?v=14"></script>
-<script src="./undo.js?v=14"></script>
-<script src="./spending.js?v=14"></script>
-<script src="./purchase.js?v=14"></script>
-<script src="./split.js?v=14"></script>
-<script src="./pay.js?v=14"></script>
-<script src="./limitstick.js?v=14"></script>
-<script src="./usual.js?v=14"></script>
-<script src="./repeats-view.js?v=14"></script>
-<script src="./limits-view.js?v=14"></script>
-<script src="./returnstick.js?v=14"></script>
-<script src="./back.js?v=14"></script>
-<script src="./person.js?v=14"></script>
-<script src="./qr.js?v=14"></script>
-<script src="./payme.js?v=14"></script>
-<script src="./entry.js?v=14"></script>
-<script src="./installments-view.js?v=14"></script>
-<script src="./backup.js?v=14"></script>
-<script src="./security.js?v=14"></script>
-<script src="./setup.js?v=14"></script>
-<script src="./landing.js?v=14"></script>
-<script src="./lock.js?v=14"></script>
+<script src="./icons.js?v=15"></script>
+<script src="./check.js?v=15"></script>
+<script src="./svg.js?v=15"></script>
+<script src="./dialogs.js?v=15"></script>
+<script src="./repeats.js?v=15"></script>
+<script src="./installments.js?v=15"></script>
+<script src="./limits.js?v=15"></script>
+<script src="./goals.js?v=15"></script>
+<script src="./upi.js?v=15"></script>
+<script src="./vault.js?v=15"></script>
+<script src="./store.js?v=15"></script>
+<script src="./expenses.js?v=15"></script>
+<script src="./people.js?v=15"></script>
+<script src="./faceid.js?v=15"></script>
+<script src="./app.js?v=15"></script>
+<script src="./sheets.js?v=15"></script>
+<script src="./undo.js?v=15"></script>
+<script src="./spending.js?v=15"></script>
+<script src="./purchase.js?v=15"></script>
+<script src="./split.js?v=15"></script>
+<script src="./pay.js?v=15"></script>
+<script src="./limitstick.js?v=15"></script>
+<script src="./usual.js?v=15"></script>
+<script src="./repeats-view.js?v=15"></script>
+<script src="./limits-view.js?v=15"></script>
+<script src="./returnstick.js?v=15"></script>
+<script src="./back.js?v=15"></script>
+<script src="./person.js?v=15"></script>
+<script src="./qr.js?v=15"></script>
+<script src="./payme.js?v=15"></script>
+<script src="./entry.js?v=15"></script>
+<script src="./installments-view.js?v=15"></script>
+<script src="./goals-view.js?v=15"></script>
+<script src="./backup.js?v=15"></script>
+<script src="./security.js?v=15"></script>
+<script src="./setup.js?v=15"></script>
+<script src="./landing.js?v=15"></script>
+<script src="./lock.js?v=15"></script>
 </body>
 </html>

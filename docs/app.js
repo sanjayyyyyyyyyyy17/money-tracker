@@ -33,6 +33,14 @@ function sheetTotal(cents, node = el("p", { className: "total" })) {
   return node;
 }
 
+// A drawing from docs/art, in the colours that suit the phone's setting.
+function artImage(name) {
+  const dark = el("source", { media: "(prefers-color-scheme: dark)",
+    srcset: `./art/${name}-dark.svg?v=15` });
+  return el("picture", {}, dark,
+    el("img", { src: `./art/${name}.svg?v=15`, alt: "" }));
+}
+
 // A row that opens something: icon, title with a detail under it, and a sum.
 function iconLine(icon, title, detail, sum, onclick) {
   return el("button", { type: "button", className: "line", onclick },
@@ -62,8 +70,10 @@ async function load() {
     renderBack(data, people);
     refreshPerson(people);
     refreshEntry();
+    refreshGoal();
     renderBackupStatus();
     renderUpi();
+    renderGoals();
     await loadSpending();
     await loadPlans();
     await loadWaiting();

@@ -229,6 +229,7 @@ function lock(tryFace = false) {
   }
   hideUndo();
   clearBack();
+  clearGoals();
   clearSpending();
   closeImport();
   closeExport();

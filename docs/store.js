@@ -177,6 +177,7 @@ async function deleteRow(table, id) {
 // Same routes and JSON shapes as the server, answered from this phone.
 async function api(method, url, body) {
   if (!dataKey) throw new Error(LOCKED_ERROR);
+  if (url.startsWith("/api/goals")) return goalRoute(method, url, body);
   const item =
     /^\/api\/(entries|repayments|expenses|payments|repeats)\/(\d{1,18})$/
       .exec(url);

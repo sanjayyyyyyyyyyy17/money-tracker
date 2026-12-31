@@ -21,7 +21,8 @@ function renderBackupStatus() {
     $("backup-error").textContent = failure.message;
   }
   if (!isDate(last)) last = null;
-  const records = store.entries.length + store.expenses.length;
+  const records = store.entries.length + store.expenses.length +
+    store.goals.length;
   const stale = records > 0 && (!last ||
     (Date.parse(today()) - Date.parse(last)) / DAY_MS > STALE_BACKUP_DAYS);
   const line = $("last-backup");
@@ -139,9 +140,14 @@ async function applyBackup(raw) {
     $("backup-error").textContent = INVALID_BACKUP + failure.message;
     return;
   }
-  const what = counted(data.entries.length, "entry", "entries") + " and " +
+  const counts = [counted(data.entries.length, "entry", "entries"),
     counted(data.expenses.length + data.payments.length, "purchase",
-      "purchases");
+      "purchases")];
+  if (data.goals.length) {
+    counts.push(counted(data.goals.length, "savings goal", "savings goals"));
+  }
+  const last = counts.pop();
+  const what = `${counts.join(", ")} and ${last}`;
   if (!dataKey || !confirm("Replace everything on this phone with " +
       `${what} from the backup?`)) return;
   try {
@@ -204,7 +210,8 @@ async function importEncrypted(event) {
 }
 
 function eraseAll() {
-  if (!confirm("Erase every purchase, entry and return on this phone?")) return;
+  if (!confirm("Erase every purchase, entry, return and savings goal " +
+    "on this phone?")) return;
   if (!confirm("This can't be undone. Erase everything?")) return;
   const owned = [VAULT_KEY, LOCKOUT_KEY, LAST_BACKUP_KEY, UPI_APP_KEY];
   try {

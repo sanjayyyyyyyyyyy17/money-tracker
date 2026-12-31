@@ -1,14 +1,27 @@
 @font-face { font-family: "Hazel Notch"; font-display: block;
-             src: url("./fonts/HazelNotch.woff2?v=14") format("woff2"); }
+             src: url("./fonts/HazelNotch.woff2?v=15") format("woff2"); }
 @font-face { font-family: "Ledger Text"; font-weight: 200 900;
-             src: url("./fonts/LedgerText.woff2?v=14") format("woff2"); }
-:root { --paper: #F6F7F4; --white: #FFF; --line: #D8DCD1; --ink: #20241C;
+             src: url("./fonts/LedgerText.woff2?v=15") format("woff2"); }
+/* Before iOS 17.4 a sheet's backdrop doesn't inherit these. */
+:root, ::backdrop {
+        color-scheme: light dark;
+        --paper: #F6F7F4; --white: #FFF; --line: #D8DCD1; --ink: #20241C;
         --bark: #5A6052; --leaf: #4F5D2F; --leaf-dark: #3E4A24;
         --tint: #E8ECDD; --wood: #E3D6BC; --brick: #9A3324;
-        --field: #858C7A;
+        --field: #858C7A; --sheet: var(--paper); --blush: #F5E9E6;
+        --shade: rgb(32 36 28 / .45); --lift: rgb(32 36 28 / .18);
         --body: "Ledger Text", system-ui, sans-serif;
         --display: "Hazel Notch", "Ledger Text", system-ui, sans-serif;
         --nav: 64px; }
+@media (prefers-color-scheme: dark) {
+  :root, ::backdrop {
+          --paper: #171914; --white: #22251E; --line: #363A30;
+          --ink: #ECEEE6; --bark: #AEB4A2; --leaf: #B5C588;
+          --leaf-dark: #C6D49E; --tint: #2A2F22; --wood: #7A6A48;
+          --brick: #E39A8B; --field: #7F8673; --sheet: #1E211B;
+          --blush: #3A2420; --shade: rgb(0 0 0 / .6);
+          --lift: rgb(0 0 0 / .5); }
+}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; background: var(--paper);
@@ -25,7 +38,8 @@ h1, h2, h3, p, figure, fieldset { margin: 0; padding: 0; border: 0; }
 h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.2; }
 /* Titles with a name in them: the display font only has the app's letters. */
 #person-sheet-title, #payment-sheet-title, #qr-sheet-title, #entry-sheet-title,
-#repeat-sheet-title, #payee { font-family: var(--body); font-weight: 600; }
+#repeat-sheet-title, #goal-sheet-title, #payee {
+  font-family: var(--body); font-weight: 600; }
 h1 { font-size: 26px; }
 h2 { font-size: 21px; }
 small { font-size: 15px; color: var(--bark); text-wrap: balance; }
@@ -46,7 +60,7 @@ button.primary:hover { background: var(--leaf-dark); }
 button.wide { display: flex; justify-content: center; align-items: center;
               gap: 8px; width: 100%; min-height: 52px; }
 button.danger { color: var(--brick); border-color: var(--brick); }
-button.danger:hover { background: #F5E9E6; }
+button.danger:hover { background: var(--blush); }
 button.link, button.icon { border-color: transparent; }
 button.link { min-width: 44px; padding: 0; color: var(--leaf);
               text-decoration: underline; text-underline-offset: 3px; }
@@ -87,6 +101,10 @@ input::placeholder { color: var(--bark); }
               gap: 2px; font-size: 14px; color: var(--bark); border: 0;
               border-top: 3px solid transparent; border-radius: 0; }
 #nav button:hover { background: none; color: var(--ink); }
+/* Four tabs on the narrowest phones: each label stays on one line. */
+@media (max-width: 359px) {
+  #nav button { font-size: 13px; }
+}
 #nav button[aria-current] { color: var(--leaf); border-color: var(--leaf); }
 #nav button.has-due { position: relative; }
 #nav button.has-due::after { content: ""; position: absolute; top: 8px;
@@ -120,7 +138,7 @@ input::placeholder { color: var(--bark); }
 #month-stick text { fill: var(--bark); font: 13px var(--body);
                     text-anchor: middle; }
 figcaption { margin-top: 4px; font-size: 15px; color: var(--bark); }
-#add-purchase, #add-entry { margin-top: 24px; }
+#add-purchase, #add-entry, #add-goal { margin-top: 24px; }
 #month-waiting:not(:empty), #month-categories, #month-purchases {
   margin-top: 40px; }
 #month-waiting h2, #month-categories h2 { margin-bottom: 4px; }
@@ -161,11 +179,13 @@ button.line:hover .what > span { text-decoration: underline;
 .limit-line { display: flex; justify-content: space-between;
               align-items: center; gap: 12px; }
 .limit-line .link { flex: none; }
-#month-limit svg { display: block; width: 100%; overflow: visible; }
-#month-limit .past { fill: var(--wood); }
-#month-limit .edge { fill: none; }
-#month-limit .past, #month-limit .edge { stroke: var(--ink);
-                                         stroke-width: 1.75; }
+#month-limit svg, .goal svg, .goal-stick svg { display: block; width: 100%;
+  overflow: visible; }
+#month-limit .past, .goal .past, .goal-stick .past { fill: var(--wood); }
+.goal .done, .goal-stick .done { fill: var(--leaf); }
+#month-limit .edge, .goal .edge, .goal-stick .edge { fill: none; }
+#month-limit .past, #month-limit .edge, .goal path, .goal-stick path {
+  stroke: var(--ink); stroke-width: 1.75; }
 #month-limit .over { fill: var(--brick); }
 #month-usual .day { padding-top: 0; }
 .usual { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -190,8 +210,8 @@ button.line:hover .what > span { text-decoration: underline;
 #limit-sheet button.wide { margin-top: 20px; }
 
 /* Coming back */
-#panel-back h1 { display: flex; align-items: center; min-height: 44px;
-                 font-size: 21px; }
+#panel-back h1, #panel-savings h1 { display: flex; align-items: center;
+  min-height: 44px; font-size: 21px; }
 #back-stick { margin: 24px 0 0; }
 #back-stick svg { display: block; width: 100%; overflow: visible;
                   stroke: var(--ink); stroke-width: 1.75;
@@ -202,6 +222,22 @@ button.line:hover .what > span { text-decoration: underline;
 #back-people:not(:empty), #back-investments:not(:empty),
 #back-settled:not(:empty) { margin-top: 40px; }
 #back-people h2, #back-investments h2 { margin-bottom: 4px; }
+
+/* Savings */
+#goals { margin-top: 24px; }
+.goal { display: block; width: 100%; padding: 16px 0; text-align: left;
+        font-weight: 400; border: 0; border-radius: 0;
+        border-bottom: 1px solid var(--line); }
+.goal:hover { background: none; }
+.goal-name { display: block; font-weight: 600; }
+.goal svg { margin: 8px 0; }
+.goal-line { display: flex; justify-content: space-between; gap: 12px;
+             font-size: 15px; color: var(--bark);
+             font-variant-numeric: tabular-nums; }
+figure.goal-stick { margin: 20px 0 24px; }
+#goal-form-sheet label + label,
+#goal-form-sheet button.wide { margin-top: 20px; }
+#goal-form-sheet .error { margin: 12px 0 0; }
 
 /* Sheets built from script */
 .sheet-body fieldset + label { margin-top: 20px; }
@@ -239,18 +275,19 @@ button.line:hover .what > span { text-decoration: underline;
 #pay-ready .muted { margin-top: 24px; }
 .pay-code { margin: 20px auto 12px; max-width: 260px; }
 .pay-code:empty { display: none; }
-.pay-code svg { display: block; width: 100%; background: var(--white);
+/* Dark on white in both settings: scanners expect it. */
+.pay-code svg { display: block; width: 100%; background: #FFF;
   border: 1px solid var(--line); border-radius: 4px; }
-.pay-code .dark { fill: var(--ink); }
+.pay-code .dark { fill: #20241C; }
 
 /* Purchase sheet */
 dialog { width: 100%; max-width: 600px; max-height: 94dvh; overflow: auto;
          overscroll-behavior: contain;
          margin: auto auto 0; padding: 12px 20px
          calc(20px + env(safe-area-inset-bottom)); color: var(--ink);
-         background: var(--paper); border: 0; border-radius: 8px 8px 0 0;
-         box-shadow: 0 -4px 24px rgb(32 36 28 / .18); }
-dialog::backdrop { background: rgb(32 36 28 / .45); }
+         background: var(--sheet); border: 0; border-radius: 8px 8px 0 0;
+         box-shadow: 0 -4px 24px var(--lift); }
+dialog::backdrop { background: var(--shade); }
 .sheet-head { display: flex; justify-content: space-between;
               align-items: center; margin-right: -10px; }
 .amount { margin-top: 8px; }
@@ -307,7 +344,7 @@ dialog .danger { margin-top: 8px; border-color: transparent; }
   dialog.leaving { animation: sink .2s ease-in forwards;
                    pointer-events: none; }
   dialog.leaving::backdrop { animation: clear .2s ease-in forwards; }
-  #panel-spending, #panel-back, #panel-settings {
+  #panel-spending, #panel-back, #panel-savings, #panel-settings {
     animation: fade .15s ease-out; }
   .going { overflow: hidden; animation: close-up .25s ease-out forwards; }
   html:has(dialog[open]) .going { animation-play-state: paused; }
@@ -338,6 +375,7 @@ summary { cursor: pointer; padding: 12px 0; }
            min-height: calc(100dvh - 116px - env(safe-area-inset-top)
                        - env(safe-area-inset-bottom));
            margin-bottom: calc(0px - var(--nav)); }
+#landing picture { display: contents; }
 #landing img { display: block; width: 100%; max-width: 350px;
                margin: auto 0; }
 #landing h1 { margin-top: 24px; font-size: 38px; line-height: 1.12; }

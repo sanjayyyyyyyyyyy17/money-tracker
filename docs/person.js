@@ -106,12 +106,13 @@ function refreshPerson(people) {
   else personSheet.close();
 }
 
-function openPayment({ title, fill_cents, send }) {
-  const amount = amountField(typedAmount(fill_cents));
+function openPayment({ title, fill_cents, send, save: saveText }) {
+  const empty = fill_cents === undefined;
+  const amount = amountField(empty ? "" : typedAmount(fill_cents));
   const { node, date, note } = dateAndNote(today(), "");
   const error = errorLine();
   const save = el("button",
-    { className: "primary wide", textContent: "Save payment" });
+    { className: "primary wide", textContent: saveText ?? "Save payment" });
   const form = el("form", { noValidate: true }, amount.node, node, error,
     save);
   form.onsubmit = event => {
@@ -126,6 +127,7 @@ function openPayment({ title, fill_cents, send }) {
   paymentSheet.title.textContent = title;
   paymentSheet.body.replaceChildren(form);
   paymentSheet.open();
+  if (empty) amount.node.querySelector("input").focus();
 }
 
 function reminderText(person, cents = askedFor(person)) {

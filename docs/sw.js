@@ -1,19 +1,21 @@
 // Only this app's caches are cleared: other GitHub Pages sites share this
 // origin. When changing files, bump VERSION here AND the ?v= on every
 // script/css URL in index.html, the fonts in app.css and the art.
-const VERSION = "14";
+const VERSION = "15";
 const CACHE = `money-tracker-v${VERSION}`;
 const VERSIONED = ["app.css", "fonts/HazelNotch.woff2",
   "fonts/LedgerText.woff2", "art/spending.svg", "art/landing.svg",
-  "art/no-entries.svg", "icons.js", "check.js", "svg.js", "dialogs.js",
+  "art/no-entries.svg", "art/spending-dark.svg", "art/landing-dark.svg",
+  "art/no-entries-dark.svg", "icons.js", "check.js", "svg.js", "dialogs.js",
   "repeats.js",
   "installments.js",
-  "limits.js", "upi.js", "vault.js", "store.js",
+  "limits.js", "goals.js", "upi.js", "vault.js", "store.js",
   "expenses.js", "people.js", "faceid.js", "app.js", "sheets.js", "undo.js",
   "spending.js", "purchase.js", "split.js", "pay.js", "limitstick.js",
   "usual.js", "repeats-view.js", "limits-view.js", "returnstick.js",
   "back.js", "person.js", "qr.js", "payme.js", "entry.js",
-  "installments-view.js", "backup.js", "security.js", "setup.js",
+  "installments-view.js", "goals-view.js",
+  "backup.js", "security.js", "setup.js",
   "landing.js", "lock.js"];
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   ...VERSIONED.map(name => `./${name}?v=${VERSION}`),

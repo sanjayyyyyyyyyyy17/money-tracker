@@ -12,14 +12,15 @@ const MAX_SHARES = 20;
 const SAVE_ERROR =
   "Couldn't save on this phone: storage is full or blocked";
 
-// 6, so that an older copy of the app refuses this data instead of silently
-// dropping installment plans on its next save.
-const DATA_VERSION = 6;
+// 7, so that an older copy of the app refuses this data instead of silently
+// dropping savings goals on its next save.
+const DATA_VERSION = 7;
 const REPEAT_EVERY = ["week", "month", "year"];
 const emptyData = () => ({ version: DATA_VERSION, next_entry_id: 1,
   next_repayment_id: 1, next_expense_id: 1, entries: [], repayments: [],
   expenses: [], payments: [], next_repeat_id: 1, repeats: [],
-  limits: { total_cents: null, by_category: {} }, upi: null });
+  limits: { total_cents: null, by_category: {} }, upi: null,
+  next_goal_id: 1, goals: [] });
 const copy = value => JSON.parse(JSON.stringify(value));
 const chars = text => [...text].length;
 const isId = n => Number.isSafeInteger(n) && n > 0;
@@ -177,7 +178,7 @@ function checkRepeatChoice(row, kept, label) {
 // Checks a stored or imported backup and returns a clean copy of it.
 function checkBackup(raw) {
   const fail = reason => { throw new Error(reason); };
-  if (!raw || ![1, 2, 3, 4, 5, DATA_VERSION].includes(raw.version)) {
+  if (!raw || ![1, 2, 3, 4, 5, 6, DATA_VERSION].includes(raw.version)) {
     fail("unsupported version");
   }
   if (!Array.isArray(raw.entries) || !Array.isArray(raw.repayments)) {
@@ -250,6 +251,7 @@ function checkBackup(raw) {
   const repeats = checkRepeats(raw.repeats, common);
   const limits = checkLimits(raw.limits);
   const upi = checkUpi(raw.upi);
+  const goals = checkGoals(raw.goals);
   const nextId = (given, rows) => {
     const least = rows.reduce((max, r) => Math.max(max, r.id), 0) + 1;
     return isId(given) && given >= least ? given : least;
@@ -261,5 +263,7 @@ function checkBackup(raw) {
       raw.version === 1 ? 1 : raw.next_expense_id,
       [...expenses, ...payments]),
     next_repeat_id: nextId(raw.next_repeat_id, repeats),
-    entries, repayments, expenses, payments, repeats, limits, upi };
+    next_goal_id: nextId(raw.next_goal_id,
+      goals.flatMap(g => [g, ...g.moves])),
+    entries, repayments, expenses, payments, repeats, limits, upi, goals };
 }
