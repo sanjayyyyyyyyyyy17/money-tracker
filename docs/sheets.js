@@ -64,12 +64,12 @@ const labelled = (caption, input) =>
 // Cents as they are typed: no ".00".
 const typedAmount = cents => plain(cents).replace(/\.00$/, "");
 
-function amountField(value) {
+function amountField(value, caption = "Amount") {
   const input = el("input", { type: "text", inputMode: "decimal",
     autocomplete: "off", placeholder: "0", value });
   const rupee = el("span", { textContent: "\u20B9" });
   rupee.setAttribute("aria-hidden", "true");
-  const node = labelled("Amount",
+  const node = labelled(caption,
     el("span", { className: "money" }, rupee, input));
   node.className = "amount";
   // People type 1,200 the way it is printed.

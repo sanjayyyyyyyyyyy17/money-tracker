@@ -1,7 +1,7 @@
 @font-face { font-family: "Hazel Notch"; font-display: block;
-             src: url("./fonts/HazelNotch.woff2?v=7") format("woff2"); }
+             src: url("./fonts/HazelNotch.woff2?v=8") format("woff2"); }
 @font-face { font-family: "Ledger Text"; font-weight: 200 900;
-             src: url("./fonts/LedgerText.woff2?v=7") format("woff2"); }
+             src: url("./fonts/LedgerText.woff2?v=8") format("woff2"); }
 :root { --paper: #F6F7F4; --white: #FFF; --line: #D8DCD1; --ink: #20241C;
         --bark: #5A6052; --leaf: #4F5D2F; --leaf-dark: #3E4A24;
         --tint: #E8ECDD; --wood: #E3D6BC; --brick: #9A3324;
@@ -57,11 +57,12 @@ button.primary:disabled:hover { background: var(--leaf); }
 
 /* Fields */
 label { display: block; font-size: 15px; color: var(--bark); }
-input, textarea { width: 100%; min-height: 48px; padding: 8px 12px;
+input, textarea, select { width: 100%; min-height: 48px; padding: 8px 12px;
                   font: inherit; font-size: 17px; color: var(--ink);
                   background: var(--white); border: 1px solid var(--field);
                   border-radius: 4px; }
 textarea { display: block; resize: vertical; }
+select { display: block; -webkit-appearance: none; appearance: none; }
 input[type="date"] { -webkit-appearance: none; appearance: none; }
 input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 input::placeholder { color: var(--bark); }
@@ -133,6 +134,37 @@ button.line:hover .what > span { text-decoration: underline;
              margin-bottom: 24px; }
 .empty p { margin-top: 4px; color: var(--bark); }
 
+/* Limit, usual, due and repeating */
+#month-limit:has(svg), #month-usual:not(:empty) { margin-top: 24px; }
+.limit-line { display: flex; justify-content: space-between;
+              align-items: center; gap: 12px; }
+#month-limit svg { display: block; width: 100%; overflow: visible; }
+#month-limit .past { fill: var(--wood); }
+#month-limit .edge { fill: none; }
+#month-limit .past, #month-limit .edge { stroke: var(--ink);
+                                         stroke-width: 1.75; }
+#month-limit .over { fill: var(--brick); }
+#month-usual .day { padding-top: 0; }
+.usual { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+         gap: 8px; margin-top: 8px; }
+.usual button { display: grid; justify-items: start; align-content: start;
+                gap: 4px; min-width: 0; padding: 12px; text-align: left;
+                font-weight: 400; }
+.usual .name { display: -webkit-box; -webkit-box-orient: vertical;
+               -webkit-line-clamp: 2; overflow: hidden; }
+#month-due:not(:empty), #month-repeats:not(:empty) { margin-top: 40px; }
+#month-due h2 { margin-bottom: 4px; }
+.due { display: grid; grid-template-columns: minmax(0, 1fr) auto;
+       align-items: center; column-gap: 12px;
+       border-bottom: 1px solid var(--line); }
+.due .line { border-bottom: 0; }
+.limit-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) 120px;
+             align-items: center; column-gap: 12px; margin-top: 8px;
+             color: var(--ink); }
+#limit-sheet details, #limit-sheet .aside { margin-top: 12px; }
+#limit-sheet .error { margin: 12px 0 0; }
+#limit-sheet button.wide { margin-top: 20px; }
+
 /* Coming back */
 #panel-back h1 { display: flex; align-items: center; min-height: 44px;
                  font-size: 21px; }
@@ -190,6 +222,11 @@ legend { padding: 0 0 6px; font-size: 15px; color: var(--bark); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
         margin: 20px 0; }
 .pair > * { min-width: 0; }
+#purchase-repeat { position: relative; margin-bottom: 12px; }
+#purchase-repeat::after { content: ""; position: absolute; right: 12px;
+  bottom: 20px; width: 8px; height: 8px; pointer-events: none;
+  border: solid var(--ink); border-width: 0 2px 2px 0;
+  transform: rotate(45deg); }
 #purchase-split:not(:empty) { margin-bottom: 12px; }
 #purchase-split fieldset { grid-template-columns: 1fr 1fr; margin: 0 0 4px; }
 #purchase-split .tile { min-height: 48px; }

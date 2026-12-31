@@ -17,8 +17,6 @@ const whole = new Intl.NumberFormat("en-IN", { style: "currency",
 const rupees = cents =>
   cents % 100 ? money(cents) : whole.format(cents / 100);
 const monthOnly = month => MONTHS[Number(month.slice(5)) - 1];
-const daysIn = month => new Date(Date.UTC(Number(month.slice(0, 4)),
-  Number(month.slice(5)), 0)).getUTCDate();
 
 function monthAfter(month) {
   const [year, number] = month.split("-").map(Number);
@@ -123,8 +121,7 @@ function categoryRow(row, data) {
   svgIcon(row.category),
   el("span", { className: "what" },
     el("span", { textContent: CATEGORY_NAMES[row.category] }),
-    el("small", { textContent: row.count === 1 ? "1 purchase"
-      : `${row.count} purchases` })),
+    el("small", { textContent: categoryDetail(row, data) })),
   el("span", { className: "sum", textContent: rupees(row.total_cents) }),
   bar);
   button.setAttribute("aria-pressed", on);
@@ -167,7 +164,7 @@ function purchaseDays(expenses) {
 function emptyMonth(data) {
   const now = data.month === today().slice(0, 7);
   return el("div", { className: "empty" },
-    el("img", { src: "./art/spending.svg?v=7", alt: "" }),
+    el("img", { src: "./art/spending.svg?v=8", alt: "" }),
     el("h2", { textContent: `Nothing spent in ${monthOnly(data.month)}` }),
     el("p", { textContent: now
       ? "Each purchase you add cuts a notch in this month\u2019s stick."
@@ -219,6 +216,7 @@ async function showMonth(month) {
   spendingMonth = month;
   try {
     await loadSpending();
+    await loadPlans();
   } catch (failure) {
     $("banner").textContent = "Could not load: " + failure.message;
   }
@@ -230,9 +228,11 @@ function clearSpending() {
   clearPayments();
   spendingData = null;
   categoryFilter = null;
+  planLimits = null;
   spendingMonth = today().slice(0, 7);
   for (const id of ["month-name", "month-total", "month-compare",
-    "month-stick", "month-categories", "month-purchases"]) {
+    "month-limit", "month-stick", "month-usual", "month-due",
+    "month-categories", "month-purchases", "month-repeats"]) {
     $(id).replaceChildren();
   }
   showPanel("spending");

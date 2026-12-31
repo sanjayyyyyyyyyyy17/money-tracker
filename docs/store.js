@@ -138,7 +138,9 @@ async function deleteRow(table, id) {
 async function api(method, url, body) {
   if (!dataKey) throw new Error(LOCKED_ERROR);
   const item =
-    /^\/api\/(entries|repayments|expenses|payments)\/(\d{1,18})$/.exec(url);
+    /^\/api\/(entries|repayments|expenses|payments|repeats)\/(\d{1,18})$/
+      .exec(url);
+  const skipped = /^\/api\/repeats\/(\d{1,18})\/skip$/.exec(url);
   const sub = /^\/api\/entries\/(\d{1,18})\/repayments$/.exec(url);
   const month = /^\/api\/expenses\?month=(.*)$/.exec(url);
   const confirmed = /^\/api\/payments\/(\d{1,18})\/confirm$/.exec(url);
@@ -161,6 +163,11 @@ async function api(method, url, body) {
   if (confirmed && method === "POST") {
     return confirmPayment(Number(confirmed[1]));
   }
+  if (url === "/api/repeats" && method === "GET") return listRepeats();
+  if (skipped && method === "POST") return skipRepeat(Number(skipped[1]));
+  if (url === "/api/usual" && method === "GET") return usualPurchases();
+  if (url === "/api/limits" && method === "GET") return getLimits();
+  if (url === "/api/limits" && method === "PUT") return setLimits(body);
   if (item && item[1] === "entries" && method === "PUT") {
     return updateEntry(Number(item[2]), body);
   }

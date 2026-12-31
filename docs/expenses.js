@@ -1,9 +1,10 @@
 // Everyday spending. Kept apart from entries: spent money is not coming back.
 const expenseJson = ({ id, category, amount_cents, date, note, paid_cents,
-  paid_by, shares }) => ({ id, category, amount_cents, date, note,
+  paid_by, shares, repeat_id }) => ({ id, category, amount_cents, date, note,
   ...(paid_cents === undefined ? {} : { paid_cents }),
   ...(paid_by === undefined ? {} : { paid_by }),
-  ...(shares?.length ? { shares } : {}) });
+  ...(shares?.length ? { shares } : {}),
+  ...(repeat_id === undefined ? {} : { repeat_id }) });
 const spentIn = month =>
   store.expenses.filter(e => e.date.startsWith(month + "-"));
 const spentTotal = rows =>
@@ -69,6 +70,16 @@ function recordFriendPaid(data, row, payer) {
   return expenseJson(expense);
 }
 
+// Kept apart from the purchase: only a waiting payment stores these.
+function parseRepeatChoice({ every, repeat_id }) {
+  const none = every === undefined || every === null || every === "";
+  if (!none && !REPEAT_EVERY.includes(every)) {
+    throw new Error("Choose how often it repeats");
+  }
+  return { ...(none ? {} : { every }),
+    ...(isId(repeat_id) ? { repeat_id } : {}) };
+}
+
 async function createExpense(body) {
   const values = parseExpense(body);
   const shares = parseShares(body.shares, values.amount_cents);
@@ -76,9 +87,11 @@ async function createExpense(body) {
   if (payer && shares.length) {
     throw new Error("Choose either a split or a friend who paid");
   }
+  const repeat = parseRepeatChoice(body);
   return change(data => {
     const row = { id: data.next_expense_id++, ...values,
       created_at: timestamp() };
+    trackRepeat(data, row, repeat);
     return payer ? recordFriendPaid(data, row, payer)
       : recordPurchase(data, row, shares);
   });
@@ -89,8 +102,9 @@ async function createExpense(body) {
 async function createPayment(body) {
   const values = parseExpense(body);
   const shares = parseShares(body.shares, values.amount_cents);
+  const repeat = parseRepeatChoice(body);
   return change(data => {
-    const row = { id: data.next_expense_id++, ...values, shares,
+    const row = { id: data.next_expense_id++, ...values, shares, ...repeat,
       created_at: timestamp() };
     data.payments.push(row);
     return expenseJson(row);
@@ -104,6 +118,7 @@ async function confirmPayment(id) {
   return change(data => {
     const row = findRow(data.payments, id);
     data.payments = data.payments.filter(r => r.id !== id);
+    trackRepeat(data, row, row);
     return recordPurchase(data, row, row.shares);
   });
 }

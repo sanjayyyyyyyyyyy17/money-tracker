@@ -12,14 +12,19 @@ const MAX_SHARES = 20;
 const SAVE_ERROR =
   "Couldn't save on this phone: storage is full or blocked";
 
-// 4, so that an older copy of the app refuses this data instead of silently
-// dropping what you owe and who paid on its next save.
-const DATA_VERSION = 4;
+// 5, so that an older copy of the app refuses this data instead of silently
+// dropping repeating purchases and limits on its next save.
+const DATA_VERSION = 5;
+const REPEAT_EVERY = ["week", "month", "year"];
 const emptyData = () => ({ version: DATA_VERSION, next_entry_id: 1,
   next_repayment_id: 1, next_expense_id: 1, entries: [], repayments: [],
-  expenses: [], payments: [] });
+  expenses: [], payments: [], next_repeat_id: 1, repeats: [],
+  limits: { total_cents: null, by_category: {} } });
 const copy = value => JSON.parse(JSON.stringify(value));
 const chars = text => [...text].length;
+const isId = n => Number.isSafeInteger(n) && n > 0;
+const daysIn = month => new Date(Date.UTC(Number(month.slice(0, 4)),
+  Number(month.slice(5)), 0)).getUTCDate();
 
 const plain = cents =>
   Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0");
@@ -157,11 +162,21 @@ function checkShares(row, kept, label) {
   return { ...kept, shares };
 }
 
+// How often a waiting payment repeats, or which repeat it pays.
+function checkRepeatChoice(row, kept, label) {
+  const { every, repeat_id } = row;
+  if ((every !== undefined && !REPEAT_EVERY.includes(every)) ||
+      (repeat_id !== undefined && !isId(repeat_id))) {
+    throw new Error(`${label} has a bad repeat`);
+  }
+  return { ...kept, ...(every === undefined ? {} : { every }),
+    ...(repeat_id === undefined ? {} : { repeat_id }) };
+}
+
 // Checks a stored or imported backup and returns a clean copy of it.
 function checkBackup(raw) {
   const fail = reason => { throw new Error(reason); };
-  const isId = n => Number.isSafeInteger(n) && n > 0;
-  if (!raw || ![1, 2, 3, DATA_VERSION].includes(raw.version)) {
+  if (!raw || ![1, 2, 3, 4, DATA_VERSION].includes(raw.version)) {
     fail("unsupported version");
   }
   if (!Array.isArray(raw.entries) || !Array.isArray(raw.repayments)) {
@@ -216,8 +231,13 @@ function checkBackup(raw) {
     return checkPayer(row, checkPaid(row, spentRow("purchase")(row, i), label),
       label);
   });
-  const payments = waiting.map((row, i) => checkShares(row,
-    spentRow("waiting payment")(row, i), `waiting payment ${i + 1}`));
+  const payments = waiting.map((row, i) => {
+    const label = `waiting payment ${i + 1}`;
+    return checkRepeatChoice(row, checkShares(row,
+      spentRow("waiting payment")(row, i), label), label);
+  });
+  const repeats = checkRepeats(raw.repeats, common);
+  const limits = checkLimits(raw.limits);
   const nextId = (given, rows) => {
     const least = rows.reduce((max, r) => Math.max(max, r.id), 0) + 1;
     return isId(given) && given >= least ? given : least;
@@ -228,5 +248,6 @@ function checkBackup(raw) {
     next_expense_id: nextId(
       raw.version === 1 ? 1 : raw.next_expense_id,
       [...expenses, ...payments]),
-    entries, repayments, expenses, payments };
+    next_repeat_id: nextId(raw.next_repeat_id, repeats),
+    entries, repayments, expenses, payments, repeats, limits };
 }

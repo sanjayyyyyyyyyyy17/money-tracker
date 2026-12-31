@@ -59,6 +59,7 @@ async function load() {
     refreshEntry();
     renderBackupStatus();
     await loadSpending();
+    await loadPlans();
     await loadWaiting();
     $("banner").textContent = "";
   } catch (failure) {

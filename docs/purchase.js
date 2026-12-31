@@ -1,5 +1,7 @@
 // The sheet for adding, changing and deleting one purchase.
 let editingPurchase = null;
+// Set when the new purchase pays a repeating one.
+let purchaseRepeatId = null;
 
 for (const category of CATEGORIES) {
   $("purchase-categories").append(el("label", { className: "tile" },
@@ -17,29 +19,35 @@ function showPaidSplit({ paid_cents, paid_by }) {
   $("purchase-split").replaceChildren(...(text ? [asideLine(text)] : []));
 }
 
-function openPurchase(expense) {
+// A new purchase filled in from a usual or repeating one.
+function fillPurchase({ category, amount_cents, note, date }) {
+  $("purchase-amount").value = typedAmount(amount_cents);
+  $("purchase-date").value = date;
+  $("purchase-note").value = note;
+  $("purchase-form").querySelector(`[value="${category}"]`).checked = true;
+}
+
+function openPurchase(expense, preset) {
   editingPurchase = expense;
+  const filled = expense ?? preset;
+  purchaseRepeatId = expense ? null : preset?.repeat_id ?? null;
   $("purchase-form").reset();
   resetSplit();
   $("purchase-error").textContent = "";
   $("sheet-title").textContent = expense ? "Edit purchase" : "Add a purchase";
   showPayApp();
   $("purchase-delete").hidden = !expense;
-  $("purchase-date").value = expense ? expense.date : today();
-  if (expense) {
-    $("purchase-amount").value = plain(expense.amount_cents)
-      .replace(/\.00$/, "");
-    $("purchase-note").value = expense.note;
-    $("purchase-form").querySelector(`[value="${expense.category}"]`)
-      .checked = true;
-    showPaidSplit(expense);
-  }
+  $("purchase-repeat").hidden = Boolean(expense || purchaseRepeatId);
+  $("purchase-date").value = today();
+  if (filled) fillPurchase(filled);
+  if (expense) showPaidSplit(expense);
   $("sheet").showModal();
-  if (!expense) $("purchase-amount").focus();
+  if (!filled) $("purchase-amount").focus();
 }
 
 function closePurchase() {
   editingPurchase = null;
+  purchaseRepeatId = null;
   if ($("sheet").open) $("sheet").close();
   $("purchase-form").reset();
   resetSplit();
@@ -71,7 +79,9 @@ function readPurchase() {
     note: $("purchase-note").value.trim(),
     // People type 1,200 the way it is printed.
     amount: $("purchase-amount").value.replaceAll(",", ""),
-    category: $("purchase-categories").querySelector(":checked")?.value };
+    category: $("purchase-categories").querySelector(":checked")?.value,
+    every: $("purchase-every").value };
+  if (purchaseRepeatId) body.repeat_id = purchaseRepeatId;
   const payer = $("paid-by");
   if (!editingPurchase) {
     body.shares = splitShares();
