@@ -1,7 +1,7 @@
 // Bump CACHE whenever any file in this folder changes. Only this app's
 // caches are cleared: other GitHub Pages sites share this origin.
-const CACHE = "money-tracker-v1";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest",
+const CACHE = "money-tracker-v2";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./app.js", "./app.css",
   "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/apple-touch-icon.png"];
 
@@ -27,7 +27,15 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" ||
       new URL(request.url).origin !== self.location.origin) return;
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => cached("./index.html")));
+    // Keep the offline copy of the page as new as the last one seen online.
+    event.respondWith(fetch(request).then(response => {
+      if (response.ok) {
+        const fresh = response.clone();
+        event.waitUntil(caches.open(CACHE)
+          .then(cache => cache.put("./index.html", fresh)));
+      }
+      return response;
+    }).catch(() => cached("./index.html")));
   } else {
     event.respondWith(cached(request)
       .then(hit => hit || fetch(request)));
