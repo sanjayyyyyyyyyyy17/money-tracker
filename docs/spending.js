@@ -32,14 +32,6 @@ function dayName(date) {
   return `${WEEKDAYS[at.getUTCDay()]} ${Number(date.slice(8))}`;
 }
 
-function svgNode(tag, attributes) {
-  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-  for (const [name, value] of Object.entries(attributes)) {
-    node.setAttribute(name, value);
-  }
-  return node;
-}
-
 function dayTotals(data) {
   const days = Array(daysIn(data.month)).fill(0);
   for (const e of data.expenses) {
@@ -164,7 +156,7 @@ function purchaseDays(expenses) {
 function emptyMonth(data) {
   const now = data.month === today().slice(0, 7);
   return el("div", { className: "empty" },
-    el("img", { src: "./art/spending.svg?v=12", alt: "" }),
+    el("img", { src: "./art/spending.svg?v=13", alt: "" }),
     el("h2", { textContent: `Nothing spent in ${monthOnly(data.month)}` }),
     el("p", { textContent: now
       ? "Each purchase you add cuts a notch in this month\u2019s stick."

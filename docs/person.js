@@ -128,7 +128,15 @@ function openPayment({ title, fill_cents, send }) {
   paymentSheet.open();
 }
 
-function reminderText({ name, loans, debts, net_cents, owing_cents }) {
+function reminderText(person, cents = askedFor(person)) {
+  const { name, loans, debts, net_cents, owing_cents } = person;
+  const pay = store.upi ? `\nPay ${rupees(cents)} here: ` +
+    `${payPageLink(store.upi, cents)}\nOr to my UPI ID: ${store.upi.id}` : "";
+  if (cents !== askedFor(person)) {
+    const rest = net_cents - cents;
+    return `Hey ${name}, could you send me ${rupees(cents)}?` +
+      (rest ? ` That leaves ${rupees(rest)}.` : "") + pay;
+  }
   const open = loans.filter(isOpen).sort(byDate);
   const owing = debts.some(isOpen);
   const planned = open.some(e => e.plan);
@@ -138,8 +146,7 @@ function reminderText({ name, loans, debts, net_cents, owing_cents }) {
   const when = e => e.plan
     ? `${late(e) ? "was due" : "due"} ${shortDate(e.plan.next.date)}`
     : shortDate(e.date);
-  const ask = "Could you send it when you can?" +
-    (store.upi ? ` My UPI ID is ${store.upi.id}.` : "");
+  const ask = "Could you send it when you can?" + pay;
   if (open.length === 1 && !owing) {
     const [only] = open;
     const rest = only.outstanding_cents - askedOf(only);
@@ -175,7 +182,28 @@ function openReminder(person) {
   const message = el("textarea", { rows: 7, value: reminderText(person) });
   const aside = asideLine("You choose the chat and send it yourself.");
   const error = errorLine();
+  const amount = amountField(typedAmount(askedFor(person)));
+  const asked = () => {
+    const cents = parseAmount(amount.read());
+    if (cents > person.net_cents) {
+      throw new Error(`${person.name} owes you ${rupees(person.net_cents)}`);
+    }
+    return cents;
+  };
+  // Always written again, so the message and its link ask for this amount.
+  amount.node.addEventListener("input", () => {
+    error.textContent = "";
+    try {
+      message.value = reminderText(person, asked());
+    } catch (failure) {
+      error.textContent = failure.message;
+    }
+  });
+  const upi = store.upi ? [] : [el("button", { type: "button",
+    className: "link", textContent: "Add your UPI ID for a payment link",
+    onclick: () => openUpiForm(() => openReminder(person)) })];
   const written = () => {
+    asked();
     if (!message.value.trim()) throw new Error("Write a message first");
     return message.value;
   };
@@ -189,7 +217,7 @@ function openReminder(person) {
     textContent: "Send another way", onclick: () => runSheetAction([other],
       error, async () => shareMessage(written(), aside)) });
   reminderSheet.title.textContent = "Send a reminder";
-  reminderSheet.body.replaceChildren(labelled("Message", message), whatsapp,
-    other, aside, error);
+  reminderSheet.body.replaceChildren(amount.node,
+    labelled("Message", message), ...upi, error, whatsapp, other, aside);
   reminderSheet.open();
 }

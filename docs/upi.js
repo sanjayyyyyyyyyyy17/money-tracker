@@ -36,5 +36,13 @@ async function removeUpi() {
   return null;
 }
 
+// A web link to pay.html, as chats don't make upi:// links tappable. What it
+// carries comes after #, so it never reaches the site.
+function payPageLink({ id, name }, cents) {
+  const link = new URL("pay.html", location.href);
+  link.hash = new URLSearchParams({ pa: id, pn: name, am: plain(cents) });
+  return link.href;
+}
+
 const payLink = ({ id, name }, cents) => `upi://pay?pa=${id}` +
   `&pn=${encodeURIComponent(name)}&am=${plain(cents)}&cu=INR`;

@@ -46,7 +46,8 @@ for each category. Tapping Paid or Skip shows what was recorded, with an Undo.
 
 ### Coming back
 
-Shows the principal still to come back, out of everything put out. Each friend
+Shows the principal still to come back, out of what was put out for the entries
+that are still open. Each friend
 has one line with the net of what they owe you and what you owe them. A
 payment clears that friend's oldest entries first, and when you owe each other
 the same, both sides are settled. A reminder opens WhatsApp with a message you
@@ -61,6 +62,11 @@ reminder asks only for the next one.
 Show QR on a friend's screen makes a UPI code with the amount filled in, for
 them to scan. The code is made on the phone from the UPI ID saved in Settings.
 UPI reports nothing back, so you record the payment yourself once it arrives.
+
+A reminder can ask for any amount up to what is owed. With a UPI ID saved, it
+carries a link to `pay.html`, which works without the app: it opens the
+friend's UPI app with the amount filled in, or shows the code. The details are
+in the part of the link after `#`, which is never sent to the site.
 
 ### Lock
 

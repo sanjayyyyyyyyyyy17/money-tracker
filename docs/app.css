@@ -1,7 +1,7 @@
 @font-face { font-family: "Hazel Notch"; font-display: block;
-             src: url("./fonts/HazelNotch.woff2?v=12") format("woff2"); }
+             src: url("./fonts/HazelNotch.woff2?v=13") format("woff2"); }
 @font-face { font-family: "Ledger Text"; font-weight: 200 900;
-             src: url("./fonts/LedgerText.woff2?v=12") format("woff2"); }
+             src: url("./fonts/LedgerText.woff2?v=13") format("woff2"); }
 :root { --paper: #F6F7F4; --white: #FFF; --line: #D8DCD1; --ink: #20241C;
         --bark: #5A6052; --leaf: #4F5D2F; --leaf-dark: #3E4A24;
         --tint: #E8ECDD; --wood: #E3D6BC; --brick: #9A3324;
@@ -23,6 +23,9 @@ main { max-width: 600px; margin: 0 auto; overflow-wrap: anywhere;
                 calc(20px + env(safe-area-inset-left)); }
 h1, h2, h3, p, figure, fieldset { margin: 0; padding: 0; border: 0; }
 h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.2; }
+/* Titles with a name in them: the display font only has the app's letters. */
+#person-sheet-title, #payment-sheet-title, #qr-sheet-title, #entry-sheet-title,
+#repeat-sheet-title, #payee { font-family: var(--body); font-weight: 600; }
 h1 { font-size: 26px; }
 h2 { font-size: 21px; }
 small { font-size: 15px; color: var(--bark); text-wrap: balance; }
@@ -227,6 +230,13 @@ button.line:hover .what > span { text-decoration: underline;
 #upi-sheet .aside { margin: 12px 0; }
 #upi-sheet label + label { margin-top: 12px; }
 #upi-line { margin-top: 12px; }
+#reminder-sheet .amount { margin-bottom: 20px; }
+#reminder-sheet .error { margin: 8px 0 0; }
+#pay-page { max-width: 420px; padding-bottom: 40px;
+            padding-top: calc(40px + env(safe-area-inset-top)); }
+#pay-ready { margin-top: 24px; }
+#pay-ready button { margin-top: 8px; }
+#pay-ready .muted { margin-top: 24px; }
 .pay-code { margin: 20px auto 12px; max-width: 260px; }
 .pay-code:empty { display: none; }
 .pay-code svg { display: block; width: 100%; background: var(--white);

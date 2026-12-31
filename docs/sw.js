@@ -1,11 +1,11 @@
 // Only this app's caches are cleared: other GitHub Pages sites share this
 // origin. When changing files, bump VERSION here AND the ?v= on every
 // script/css URL in index.html, the fonts in app.css and the art.
-const VERSION = "12";
+const VERSION = "13";
 const CACHE = `money-tracker-v${VERSION}`;
 const VERSIONED = ["app.css", "fonts/HazelNotch.woff2",
   "fonts/LedgerText.woff2", "art/spending.svg", "art/landing.svg",
-  "art/no-entries.svg", "icons.js", "check.js", "repeats.js",
+  "art/no-entries.svg", "icons.js", "check.js", "svg.js", "repeats.js",
   "installments.js",
   "limits.js", "upi.js", "vault.js", "store.js",
   "expenses.js", "people.js", "faceid.js", "app.js", "sheets.js", "undo.js",
@@ -40,6 +40,8 @@ self.addEventListener("fetch", event => {
   const { request } = event;
   if (request.method !== "GET" ||
       new URL(request.url).origin !== self.location.origin) return;
+  // Not part of the app, and it must not replace the app's offline copy.
+  if (new URL(request.url).pathname.endsWith("/pay.html")) return;
   if (request.mode === "navigate") {
     // Keep the offline copy of the page as new as the last one seen online.
     event.respondWith(fetch(request).then(response => {

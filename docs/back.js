@@ -66,7 +66,7 @@ const backSection = (title, rows) => rows.length
 
 function emptyBack() {
   return el("div", { className: "empty" },
-    el("img", { src: "./art/no-entries.svg?v=12", alt: "" }),
+    el("img", { src: "./art/no-entries.svg?v=13", alt: "" }),
     el("h2", { textContent: "Nothing to come back yet" }),
     el("p", { textContent: "Add money you've lent, owe or invested. " +
       "Each return joins the stick back together." }));
@@ -99,14 +99,22 @@ function renderBackLists() {
   }
 }
 
+// What the stick shows: the entries still open. One that is all back would
+// otherwise stay in the sum for good. With none open, the closed stick stays.
+function openTotals() {
+  const own = state.entries.filter(e => e.kind !== "debt");
+  const open = own.filter(isOpen);
+  return totals(open.length ? open : own);
+}
+
 function renderBack({ summary }, people) {
   backPeople = people;
   const { total_out_cents: out, total_returned_cents: returned,
-    outstanding_cents: left } = summary;
+    outstanding_cents: left } = openTotals();
   const owing = summary.by_kind.debt.outstanding_cents;
   showTotal($("back-total"), left);
-  $("back-aside").textContent =
-    `Still to come back${out ? `, of ${rupees(out)} put out` : ""}`;
+  $("back-aside").textContent = out && !left ? "Everything is back"
+    : `Still to come back${out ? `, of ${rupees(out)} put out` : ""}`;
   $("back-owe").textContent = owing ? `You owe ${rupees(owing)}` : "";
   $("back-stick").hidden = !out;
   $("back-stick").replaceChildren(...(out ? [drawReturnStick(returned, out),

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';
+  script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self';
+  base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F7F4">
+<title>Pay a friend</title>
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./app.css?v=13">
+</head>
+<body>
+<main id="pay-page">
+  <h1 id="payee">Payment link</h1>
+  <p class="total" id="sum"></p>
+  <p class="aside" id="payee-id">This link isn't complete. Ask for a new
+    one.</p>
+  <div id="pay-ready" hidden>
+    <div id="pay-with"></div>
+    <button type="button" id="copy-id" class="wide">Copy UPI ID</button>
+    <div class="pay-code" id="pay-code"></div>
+    <p class="aside">On another phone, scan this with any UPI app.</p>
+    <p class="muted">Only pay someone you know. This page doesn't save or send
+      anything.</p>
+  </div>
+</main>
+<script src="./check.js?v=13"></script>
+<script src="./svg.js?v=13"></script>
+<script src="./upi.js?v=13"></script>
+<script src="./qr.js?v=13"></script>
+<script src="./paypage.js?v=13"></script>
+</body>
+</html>
