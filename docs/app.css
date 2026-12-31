@@ -1,7 +1,7 @@
 @font-face { font-family: "Hazel Notch"; font-display: block;
-             src: url("./fonts/HazelNotch.woff2?v=9") format("woff2"); }
+             src: url("./fonts/HazelNotch.woff2?v=10") format("woff2"); }
 @font-face { font-family: "Ledger Text"; font-weight: 200 900;
-             src: url("./fonts/LedgerText.woff2?v=9") format("woff2"); }
+             src: url("./fonts/LedgerText.woff2?v=10") format("woff2"); }
 :root { --paper: #F6F7F4; --white: #FFF; --line: #D8DCD1; --ink: #20241C;
         --bark: #5A6052; --leaf: #4F5D2F; --leaf-dark: #3E4A24;
         --tint: #E8ECDD; --wood: #E3D6BC; --brick: #9A3324;
@@ -23,7 +23,7 @@ h1, h2, h3, p, figure, fieldset { margin: 0; padding: 0; border: 0; }
 h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.2; }
 h1 { font-size: 26px; }
 h2 { font-size: 21px; }
-small { font-size: 15px; color: var(--bark); }
+small { font-size: 15px; color: var(--bark); text-wrap: balance; }
 
 /* Icons */
 .glyph { width: 24px; height: 24px; flex: none; fill: none;
@@ -82,6 +82,10 @@ input::placeholder { color: var(--bark); }
               border-top: 3px solid transparent; border-radius: 0; }
 #nav button:hover { background: none; color: var(--ink); }
 #nav button[aria-current] { color: var(--leaf); border-color: var(--leaf); }
+#nav button.has-due { position: relative; }
+#nav button.has-due::after { content: ""; position: absolute; top: 8px;
+  left: calc(50% + 14px); width: 8px; height: 8px; background: var(--brick);
+  transform: rotate(45deg); }
 
 /* Spending */
 .month { display: flex; align-items: center; margin-right: -10px; }
@@ -89,7 +93,7 @@ input::placeholder { color: var(--bark); }
 .total { margin-top: 4px; font: 60px/1.1 var(--display); }
 .total.long { font-size: 48px; }
 .total.longer { font-size: 34px; }
-.aside { color: var(--bark); }
+.aside { color: var(--bark); text-wrap: balance; }
 #month-stick { margin: 24px 0 0; }
 #month-stick svg { display: block; width: 100%; overflow: visible;
                    stroke-linejoin: miter; }
@@ -150,8 +154,9 @@ button.line:hover .what > span { text-decoration: underline;
                 font-weight: 400; }
 .usual .name { display: -webkit-box; -webkit-box-orient: vertical;
                -webkit-line-clamp: 2; overflow: hidden; }
-#month-due:not(:empty), #month-repeats:not(:empty) { margin-top: 40px; }
-#month-due h2 { margin-bottom: 4px; }
+#month-due:not(:empty), #month-repeats:not(:empty),
+#back-due:not(:empty) { margin-top: 40px; }
+#month-due h2, #back-due h2 { margin-bottom: 4px; }
 .due { display: grid; grid-template-columns: minmax(0, 1fr) auto;
        align-items: center; column-gap: 12px;
        border-bottom: 1px solid var(--line); }
@@ -187,6 +192,10 @@ button.line:hover .what > span { text-decoration: underline;
 .return { display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
           align-items: center; column-gap: 12px; min-height: 60px;
           border-bottom: 1px solid var(--line); }
+.return.installment { grid-template-columns: minmax(0, 1fr) auto; }
+.plan .aside:not(:empty) { margin-bottom: 20px; }
+.plan-option { margin-bottom: 8px; }
+#plan-sheet button.link { display: block; margin: 8px auto 0; }
 
 /* Purchase sheet */
 dialog { width: 100%; max-width: 600px; max-height: 94dvh; overflow: auto;
@@ -220,8 +229,9 @@ legend { padding: 0 0 6px; font-size: 15px; color: var(--bark); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
         margin: 20px 0; }
 .pair > * { min-width: 0; }
-#purchase-repeat { position: relative; margin-bottom: 12px; }
-#purchase-repeat::after { content: ""; position: absolute; right: 12px;
+#purchase-repeat { margin-bottom: 12px; }
+.choice { position: relative; }
+.choice::after { content: ""; position: absolute; right: 12px;
   bottom: 20px; width: 8px; height: 8px; pointer-events: none;
   border: solid var(--ink); border-width: 0 2px 2px 0;
   transform: rotate(45deg); }

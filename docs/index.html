@@ -18,7 +18,7 @@
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./app.css?v=9">
+<link rel="stylesheet" href="./app.css?v=10">
 </head>
 <body>
 <main>
@@ -28,7 +28,7 @@
   <p class="error" id="storage-banner"></p>
   <p class="error" id="banner"></p>
   <section id="landing" hidden>
-    <img src="./art/landing.svg?v=9" alt="">
+    <img src="./art/landing.svg?v=10" alt="">
     <h1>What you spent.<br>What comes back.</h1>
     <p>Your spending, the money you've lent and your investments. Kept only
       on this phone.</p>
@@ -122,6 +122,7 @@
   <figure id="back-stick"></figure>
   <button type="button" id="add-entry" class="primary wide"
           data-icon="add">Add money</button>
+  <div id="back-due"></div>
   <input type="search" id="search" placeholder="Search name or note"
          aria-label="Search name or note" hidden>
   <div id="back-people"></div>
@@ -249,7 +250,7 @@
           <input id="purchase-note" type="text" maxlength="500"
                  autocomplete="off"></label>
       </div>
-      <label id="purchase-repeat"><span>Repeats</span>
+      <label id="purchase-repeat" class="choice"><span>Repeats</span>
         <select id="purchase-every">
           <option value="">Doesn't repeat</option>
           <option value="week">Every week</option>
@@ -294,33 +295,35 @@
   </dialog>
   </div>
 </main>
-<script src="./icons.js?v=9"></script>
-<script src="./check.js?v=9"></script>
-<script src="./repeats.js?v=9"></script>
-<script src="./limits.js?v=9"></script>
-<script src="./vault.js?v=9"></script>
-<script src="./store.js?v=9"></script>
-<script src="./expenses.js?v=9"></script>
-<script src="./people.js?v=9"></script>
-<script src="./faceid.js?v=9"></script>
-<script src="./app.js?v=9"></script>
-<script src="./sheets.js?v=9"></script>
-<script src="./spending.js?v=9"></script>
-<script src="./purchase.js?v=9"></script>
-<script src="./split.js?v=9"></script>
-<script src="./pay.js?v=9"></script>
-<script src="./limitstick.js?v=9"></script>
-<script src="./usual.js?v=9"></script>
-<script src="./repeats-view.js?v=9"></script>
-<script src="./limits-view.js?v=9"></script>
-<script src="./returnstick.js?v=9"></script>
-<script src="./back.js?v=9"></script>
-<script src="./person.js?v=9"></script>
-<script src="./entry.js?v=9"></script>
-<script src="./backup.js?v=9"></script>
-<script src="./security.js?v=9"></script>
-<script src="./setup.js?v=9"></script>
-<script src="./landing.js?v=9"></script>
-<script src="./lock.js?v=9"></script>
+<script src="./icons.js?v=10"></script>
+<script src="./check.js?v=10"></script>
+<script src="./repeats.js?v=10"></script>
+<script src="./installments.js?v=10"></script>
+<script src="./limits.js?v=10"></script>
+<script src="./vault.js?v=10"></script>
+<script src="./store.js?v=10"></script>
+<script src="./expenses.js?v=10"></script>
+<script src="./people.js?v=10"></script>
+<script src="./faceid.js?v=10"></script>
+<script src="./app.js?v=10"></script>
+<script src="./sheets.js?v=10"></script>
+<script src="./spending.js?v=10"></script>
+<script src="./purchase.js?v=10"></script>
+<script src="./split.js?v=10"></script>
+<script src="./pay.js?v=10"></script>
+<script src="./limitstick.js?v=10"></script>
+<script src="./usual.js?v=10"></script>
+<script src="./repeats-view.js?v=10"></script>
+<script src="./limits-view.js?v=10"></script>
+<script src="./returnstick.js?v=10"></script>
+<script src="./back.js?v=10"></script>
+<script src="./person.js?v=10"></script>
+<script src="./entry.js?v=10"></script>
+<script src="./installments-view.js?v=10"></script>
+<script src="./backup.js?v=10"></script>
+<script src="./security.js?v=10"></script>
+<script src="./setup.js?v=10"></script>
+<script src="./landing.js?v=10"></script>
+<script src="./lock.js?v=10"></script>
 </body>
 </html>

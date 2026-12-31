@@ -23,13 +23,23 @@ function standing({ net_cents, owed_cents, owing_cents }) {
   return { icon: "settled", detail: "You're even" };
 }
 
+// The earliest next installment, when only the side that counts is open.
+function nextOfPerson({ net_cents, loans, debts }) {
+  const [side, other] = net_cents > 0 ? [loans, debts] : [debts, loans];
+  if (!net_cents || other.some(isOpen)) return null;
+  return side.filter(e => isOpen(e) && e.plan).map(e => e.plan.next)
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+}
+
 function personLine(person) {
   const open = () => openPerson(person.key);
   if (!person.open) {
     return iconLine("settled", person.name, "Settled", "", open);
   }
   const { icon, detail } = standing(person);
-  return iconLine(icon, person.name, detail,
+  const next = nextOfPerson(person);
+  const due = next ? `, ${next.due ? "" : "next "}${nextAmount(next)}` : "";
+  return iconLine(icon, person.name, detail + due,
     rupees(Math.abs(person.net_cents)), open);
 }
 
@@ -55,7 +65,7 @@ const backSection = (title, rows) => rows.length
 
 function emptyBack() {
   return el("div", { className: "empty" },
-    el("img", { src: "./art/no-entries.svg?v=9", alt: "" }),
+    el("img", { src: "./art/no-entries.svg?v=10", alt: "" }),
     el("h2", { textContent: "Nothing to come back yet" }),
     el("p", { textContent: "Add money you've lent, owe or invested. " +
       "Each return joins the stick back together." }));
@@ -101,6 +111,7 @@ function renderBack({ summary }, people) {
   $("search").hidden = people.length + investments.length < SEARCH_FROM;
   // A hidden search must not go on filtering.
   if ($("search").hidden) $("search").value = "";
+  renderBackDue();
   renderBackLists();
 }
 
@@ -109,8 +120,9 @@ function clearBack() {
   closeSheets();
   clearPeopleNames();
   backPeople = [];
+  markBackDue(false);
   for (const id of ["back-total", "back-aside", "back-owe", "back-stick",
-    "back-people", "back-investments", "back-settled"]) {
+    "back-due", "back-people", "back-investments", "back-settled"]) {
     $(id).replaceChildren();
   }
   $("search").value = "";

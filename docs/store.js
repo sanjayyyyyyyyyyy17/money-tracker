@@ -45,7 +45,8 @@ function entryJson(data, row) {
   const { id, kind, name, amount_cents, date, note } = row;
   return { id, kind, name, amount_cents, date, note, repaid_cents: repaid,
     outstanding_cents: outstanding,
-    status: outstanding === 0 ? "settled" : "open", repayments };
+    status: outstanding === 0 ? "settled" : "open", repayments,
+    ...(row.plan ? { plan: planOf(row, repaid) } : {}) };
 }
 
 function totals(entries) {
@@ -78,8 +79,18 @@ function findRow(rows, id) {
 const timestamp = () =>
   new Date().toISOString().slice(0, 19).replace("T", " ");
 
+function refusePlan(kind) {
+  if (kind === "investment") {
+    throw new Error("Investments can't have installments");
+  }
+}
+
 async function createEntry(body) {
   const values = parseEntry(body);
+  if (body.plan !== undefined && body.plan !== null) {
+    refusePlan(values.kind);
+    values.plan = newPlan(body.plan, values.amount_cents, 0);
+  }
   return change(data => {
     const row = { id: data.next_entry_id++, ...values,
       created_at: timestamp() };
@@ -98,8 +109,31 @@ async function updateEntry(id, body) {
         `been returned (${plain(repaid)})`);
     }
     Object.assign(row, values);
+    if (row.plan) {
+      // A plan with nothing left to cover goes; a kept one must still fit.
+      if (row.kind === "investment" ||
+          row.plan.base_cents >= row.amount_cents) delete row.plan;
+      else checkPlanLength(row.plan, row.amount_cents);
+    }
     return entryJson(data, row);
   });
+}
+
+async function setPlan(id, body) {
+  return change(data => {
+    const row = findRow(data.entries, id);
+    refusePlan(row.kind);
+    row.plan = newPlan(body, row.amount_cents,
+      entryJson(data, row).repaid_cents);
+    return entryJson(data, row);
+  });
+}
+
+async function removePlan(id) {
+  await change(data => {
+    delete findRow(data.entries, id).plan;
+  });
+  return null;
 }
 
 function addRepayment(data, entryId, values) {
@@ -143,6 +177,7 @@ async function api(method, url, body) {
   const skipped = /^\/api\/repeats\/(\d{1,18})\/skip$/.exec(url);
   const sub = /^\/api\/entries\/(\d{1,18})\/repayments$/.exec(url);
   const month = /^\/api\/expenses\?month=(.*)$/.exec(url);
+  const plan = /^\/api\/entries\/(\d{1,18})\/plan$/.exec(url);
   const confirmed = /^\/api\/payments\/(\d{1,18})\/confirm$/.exec(url);
   if (url === "/api/entries" && method === "GET") return listEntries();
   if (url === "/api/entries" && method === "POST") return createEntry(body);
@@ -156,6 +191,8 @@ async function api(method, url, body) {
     return clearPerson(body);
   }
   if (sub && method === "POST") return createRepayment(Number(sub[1]), body);
+  if (plan && method === "PUT") return setPlan(Number(plan[1]), body);
+  if (plan && method === "DELETE") return removePlan(Number(plan[1]));
   if (month && method === "GET") return listExpenses(month[1]);
   if (url === "/api/expenses" && method === "POST") return createExpense(body);
   if (url === "/api/payments" && method === "GET") return listPayments();

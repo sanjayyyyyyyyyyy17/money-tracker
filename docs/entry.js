@@ -42,13 +42,13 @@ function entryStanding({ kind, status, amount_cents }) {
 function recordFor(entry) {
   openPayment({
     title: entry.kind === "debt" ? "Record a payment" : "Record a return",
-    max_cents: entry.outstanding_cents,
+    fill_cents: entry.plan?.next?.left_cents ?? entry.outstanding_cents,
     send: values =>
       api("POST", `/api/entries/${entry.id}/repayments`, values) });
 }
 
 function renderEntry(entry) {
-  const { id, kind, name, date, status } = entry;
+  const { id, kind, name, date, status, plan } = entry;
   const investment = kind === "investment";
   const title = investment ? name : entryTitle(entry);
   const open = status === "open";
@@ -64,10 +64,15 @@ function renderEntry(entry) {
       rupees(open ? entry.outstanding_cents : entry.amount_cents) }),
     asideLine(entryStanding(entry)),
     asideLine(investment ? shortDate(date) : `${shortDate(date)}, ${name}`),
-    error, ...record, ...returnRows(entry, error),
+    ...(plan?.next ? [asideLine(nextText(plan))] : []),
+    error, ...record, ...(plan ? [installmentList(plan)] : []),
+    ...returnRows(entry, error),
     el("div", { className: "row" },
       el("button", { type: "button", className: "link", textContent: "Edit",
         onclick: () => openEntryForm(entry) }),
+      ...(open && !investment ? [el("button", { type: "button",
+        className: "link", textContent: "Installments",
+        onclick: () => openPlan(entry) })] : []),
       deleteLink(`Delete "${title}" and its ${and}?`, `/api/entries/${id}`,
         error, "link danger-text", "Delete entry")));
 }
@@ -86,7 +91,7 @@ function refreshEntry() {
 }
 
 // The three kinds as tiles, and the name field that follows the choice.
-function kindAndName(kind, value) {
+function kindAndName(kind, value, changed) {
   const input = el("input", { type: "text", maxLength: 100,
     autocomplete: "off", value });
   const caption = el("span", {});
@@ -103,6 +108,7 @@ function kindAndName(kind, value) {
       checked: id === kind, onchange: () => {
         chosen = id;
         show();
+        changed(id);
       } }),
     svgIcon(icon), el("span", { textContent: text })));
   show();
@@ -112,15 +118,19 @@ function kindAndName(kind, value) {
 
 function openEntryForm(entry) {
   const amount = amountField(entry ? typedAmount(entry.amount_cents) : "");
+  // Installments are offered for new money lent or owed.
+  const plan = entry ? null : planOption(
+    () => typedCents(amount.node.querySelector("input")));
+  amount.node.addEventListener("input", () => plan?.refresh());
   const who = kindAndName(entry ? entry.kind : "loan",
-    entry ? entry.name : "");
+    entry ? entry.name : "", kind => plan?.allow(kind !== "investment"));
   const { node, date, note } = dateAndNote(entry ? entry.date : today(),
     entry ? entry.note : "");
   const error = errorLine();
   const save = el("button",
     { className: "primary wide", textContent: "Save" });
   const form = el("form", { noValidate: true }, amount.node, who.tiles,
-    who.label, node, error, save);
+    who.label, node, ...(plan ? [plan.node] : []), error, save);
   form.onsubmit = event => {
     event.preventDefault();
     runSheetAction([save], error, async () => {
@@ -128,6 +138,12 @@ function openEntryForm(entry) {
       parseAmount(text);
       const body = { kind: who.kind(), name: who.input.value, amount: text,
         date: date.value, note: note.value.trim() };
+      const fields = plan?.fields();
+      if (fields) {
+        // The entry's own mistakes are reported before the plan's.
+        parseEntry(body);
+        body.plan = fields.read();
+      }
       if (entry) await api("PUT", `/api/entries/${entry.id}`, body);
       else await api("POST", "/api/entries", body);
       formSheet.close();

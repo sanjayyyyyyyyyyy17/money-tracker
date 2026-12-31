@@ -51,6 +51,12 @@ payment clears that friend's oldest entries first, and when you owe each other
 the same, both sides are settled. A reminder opens WhatsApp with a message you
 can change before sending it yourself.
 
+Money lent or owed can be paid back in installments, every week or month, set
+when you add it or later from its own screen. An installment shows under "Due
+now" on its date and is recorded only when you tap Paid. Paying more or less
+than planned is fine: the oldest installments are covered first, and the
+reminder asks only for the next one.
+
 ### Lock
 
 The app opens on a landing page that shows no figures. On first launch it asks for a 4-digit PIN, and the data saved on the

@@ -12,9 +12,9 @@ const MAX_SHARES = 20;
 const SAVE_ERROR =
   "Couldn't save on this phone: storage is full or blocked";
 
-// 5, so that an older copy of the app refuses this data instead of silently
-// dropping repeating purchases and limits on its next save.
-const DATA_VERSION = 5;
+// 6, so that an older copy of the app refuses this data instead of silently
+// dropping installment plans on its next save.
+const DATA_VERSION = 6;
 const REPEAT_EVERY = ["week", "month", "year"];
 const emptyData = () => ({ version: DATA_VERSION, next_entry_id: 1,
   next_repayment_id: 1, next_expense_id: 1, entries: [], repayments: [],
@@ -176,7 +176,7 @@ function checkRepeatChoice(row, kept, label) {
 // Checks a stored or imported backup and returns a clean copy of it.
 function checkBackup(raw) {
   const fail = reason => { throw new Error(reason); };
-  if (!raw || ![1, 2, 3, 4, DATA_VERSION].includes(raw.version)) {
+  if (!raw || ![1, 2, 3, 4, 5, DATA_VERSION].includes(raw.version)) {
     fail("unsupported version");
   }
   if (!Array.isArray(raw.entries) || !Array.isArray(raw.repayments)) {
@@ -207,7 +207,10 @@ function checkBackup(raw) {
   const owed = new Map();
   const entries = raw.entries.map((row, i) => {
     const base = common(row, owed, `entry ${i + 1}`);
-    return { ...base, kind: parseKind(row.kind), name: parseName(row.name) };
+    const entry =
+      { ...base, kind: parseKind(row.kind), name: parseName(row.name) };
+    return row.plan === undefined ? entry
+      : checkPlan(row.plan, entry, `entry ${i + 1}`);
   });
   const paidIds = new Map();
   const repayments = raw.repayments.map((row, i) => {

@@ -18,8 +18,10 @@ function personEntryLine(entry, icon) {
     return iconLine("settled", entryTitle(entry), shortDate(entry.date),
       rupees(entry.amount_cents), open);
   }
-  const back = entry.repaid_cents ? `, ${rupees(entry.repaid_cents)} of ` +
-    `${rupees(entry.amount_cents)} back` : "";
+  const { plan } = entry;
+  const back = plan ? `, ${plan.done} of ${plan.count} paid`
+    : entry.repaid_cents ? `, ${rupees(entry.repaid_cents)} of ` +
+      `${rupees(entry.amount_cents)} back` : "";
   return iconLine(icon, entryTitle(entry), shortDate(entry.date) + back,
     rupees(entry.outstanding_cents), open);
 }
@@ -40,7 +42,7 @@ function personLists({ loans, debts }) {
 function payPerson({ name, net_cents }) {
   const theyPay = net_cents > 0;
   openPayment({ title: theyPay ? `${name} paid you` : `You paid ${name}`,
-    max_cents: Math.abs(net_cents),
+    fill_cents: Math.abs(net_cents),
     send: values => api("POST", "/api/people/payment",
       { name, from: theyPay ? "them" : "you", ...values }) });
 }
@@ -93,8 +95,8 @@ function refreshPerson(people) {
   else personSheet.close();
 }
 
-function openPayment({ title, max_cents, send }) {
-  const amount = amountField(typedAmount(max_cents));
+function openPayment({ title, fill_cents, send }) {
+  const amount = amountField(typedAmount(fill_cents));
   const { node, date, note } = dateAndNote(today(), "");
   const error = errorLine();
   const save = el("button",
@@ -115,21 +117,34 @@ function openPayment({ title, max_cents, send }) {
   paymentSheet.open();
 }
 
+// A loan in installments asks for the next one only.
 function reminderText({ name, loans, debts, net_cents, owing_cents }) {
   const open = loans.filter(isOpen).sort(byDate);
   const owing = debts.some(isOpen);
-  const what = e => rupees(e.outstanding_cents) +
+  const planned = open.some(e => e.plan);
+  const asked = e => e.plan?.next.left_cents ?? e.outstanding_cents;
+  const what = e => rupees(asked(e)) +
     (e.note ? ` for ${entryTitle(e)}` : "");
+  const late = e => e.plan?.next.date < today();
+  const when = e => e.plan
+    ? `${late(e) ? "was due" : "due"} ${shortDate(e.plan.next.date)}`
+    : shortDate(e.date);
   const ask = "Could you send it when you can?";
   if (open.length === 1 && !owing) {
-    return `Hey ${name}, a reminder about ${what(open[0])} on ` +
-      `${shortDate(open[0].date)}. ${ask}`;
+    const [only] = open;
+    const rest = only.outstanding_cents - asked(only);
+    return `Hey ${name}, a reminder about ${what(only)}` +
+      `${late(only) ? ", which " : planned ? ", " : " on "}${when(only)}. ` +
+      (rest ? `That leaves ${rupees(rest)}. ` : "") + ask;
   }
+  const sum = open.reduce((total, e) => total + asked(e), 0);
+  const forNow = [`That's ${rupees(sum)} for now.`,
+    ...(owing ? [`I owe you ${rupees(owing_cents)} as well.`] : [])];
+  const inAll = owing ? `I owe you ${rupees(owing_cents)}, so that leaves ` +
+    `${rupees(net_cents)}.` : `That's ${rupees(net_cents)} in all.`;
   return [`Hey ${name}, a reminder of what's open:`,
-    ...open.map(e => `- ${what(e)}, ${shortDate(e.date)}`),
-    owing ? `I owe you ${rupees(owing_cents)}, so that leaves ` +
-      `${rupees(net_cents)}.` : `That's ${rupees(net_cents)} in all.`,
-    ask].join("\n");
+    ...open.map(e => `- ${what(e)}, ${when(e)}`),
+    ...(planned ? forNow : [inAll]), ask].join("\n");
 }
 
 // Both ways out run inside the tap, as iOS requires.

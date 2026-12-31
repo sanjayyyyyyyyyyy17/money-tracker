@@ -2,7 +2,7 @@
 const EVERY_NAMES = { week: "Every week", month: "Every month",
   year: "Every year" };
 const repeatSheet = makeSheet("repeat-sheet");
-let payingRepeat = false;
+let payingDue = false;
 
 const repeatTitle = ({ note, category }) => note || CATEGORY_NAMES[category];
 
@@ -10,31 +10,37 @@ const repeatLine = (repeat, detail) => iconLine(repeat.category,
   repeatTitle(repeat), `${EVERY_NAMES[repeat.every]}, ${detail}`,
   rupees(repeat.amount_cents), () => openRepeat(repeat));
 
-const paidButtons = () => [...$("month-due").querySelectorAll(".paid")];
+const paidButtons = () => [...$("app").querySelectorAll(".paid")];
 
-// Records a due repeat as it stands. A second tap must not reach the next
-// period, so every Paid button stays off until the screen has settled.
-async function payRepeat(repeat, buttons, errorNode) {
-  if (payingRepeat) return;
-  payingRepeat = true;
-  const { id, category, amount_cents, note, next } = repeat;
+// Records one due payment. A second tap must not reach the next one, so every
+// Paid button stays off until the screen has settled.
+async function payDue(buttons, errorNode, record) {
+  if (payingDue) return;
+  payingDue = true;
   await runSheetAction([...paidButtons(), ...buttons], errorNode,
     async () => {
-      await api("POST", "/api/expenses", { category, note, date: next,
-        amount: typedAmount(amount_cents), repeat_id: id });
-      repeatSheet.close();
-      await load();
+      await record();
       if (paidButtons().length) {
         await new Promise(r => setTimeout(r, NEXT_ASK_MS));
       }
     });
-  payingRepeat = false;
+  payingDue = false;
   paidButtons().forEach(b => { b.disabled = false; });
 }
 
+// Records a due repeat as it stands.
+const payRepeat = (repeat, buttons, errorNode) =>
+  payDue(buttons, errorNode, async () => {
+    const { id, category, amount_cents, note, next } = repeat;
+    await api("POST", "/api/expenses", { category, note, date: next,
+      amount: typedAmount(amount_cents), repeat_id: id });
+    repeatSheet.close();
+    await load();
+  });
+
 function dueRow(repeat, error) {
   const paid = el("button", { type: "button", className: "paid",
-    textContent: "Paid", disabled: payingRepeat,
+    textContent: "Paid", disabled: payingDue,
     onclick: () => payRepeat(repeat, [], error) });
   paid.setAttribute("aria-label", `Paid ${repeatTitle(repeat)}`);
   return el("div", { className: "due" },
