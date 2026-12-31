@@ -132,13 +132,26 @@ async function deleteRow(table, id) {
 // Same routes and JSON shapes as the server, answered from this phone.
 async function api(method, url, body) {
   if (!dataKey) throw new Error(LOCKED_ERROR);
-  const item = /^\/api\/(entries|repayments)\/(\d{1,18})$/.exec(url);
+  const item =
+    /^\/api\/(entries|repayments|expenses|payments)\/(\d{1,18})$/.exec(url);
   const sub = /^\/api\/entries\/(\d{1,18})\/repayments$/.exec(url);
+  const month = /^\/api\/expenses\?month=(.*)$/.exec(url);
+  const confirmed = /^\/api\/payments\/(\d{1,18})\/confirm$/.exec(url);
   if (url === "/api/entries" && method === "GET") return listEntries();
   if (url === "/api/entries" && method === "POST") return createEntry(body);
   if (sub && method === "POST") return createRepayment(Number(sub[1]), body);
+  if (month && method === "GET") return listExpenses(month[1]);
+  if (url === "/api/expenses" && method === "POST") return createExpense(body);
+  if (url === "/api/payments" && method === "GET") return listPayments();
+  if (url === "/api/payments" && method === "POST") return createPayment(body);
+  if (confirmed && method === "POST") {
+    return confirmPayment(Number(confirmed[1]));
+  }
   if (item && item[1] === "entries" && method === "PUT") {
     return updateEntry(Number(item[2]), body);
+  }
+  if (item && item[1] === "expenses" && method === "PUT") {
+    return updateExpense(Number(item[2]), body);
   }
   if (item && method === "DELETE") {
     return deleteRow(item[1], Number(item[2]));

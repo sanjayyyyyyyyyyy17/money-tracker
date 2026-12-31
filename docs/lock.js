@@ -6,7 +6,11 @@ const MAX_WAIT_MS = 15 * 60 * 1000;
 const LOCK_AFTER_MS = 5 * 60 * 1000;
 const TICK_MS = 1000;
 const NO_FACE_HERE = "Face ID unlock isn't available on this device";
+const AUTO_FACE_TRIES = 2;
+const FACE_WAITING = "Waiting for Face ID";
+const FACE_FELL_BACK = "Face ID didn't work. Enter your PIN.";
 let countdown = null;
+let faceRun = null;  // the automatic tries under way, if any
 let hiddenAt = 0;
 
 function readLockout() {
@@ -67,13 +71,14 @@ function showApp() {
   $("unlock-pin").value = "";
   $("add").querySelector("form")?.remove();
   $("add").append(entryForm(null));
-  load();
+  load().then(askNext);
   renderSecurity();
 }
 
 async function unlockWith(raw) {
   const { key, data } = await openVault(raw);
   if (dataKey) return;
+  faceRun = null;
   abortFace();
   dataKey = key;
   store = data;
@@ -105,18 +110,60 @@ async function submitPin() {
   input.focus();
 }
 
-async function faceUnlock(automatic) {
+async function faceUnlock() {
   $("lock-note").textContent = "";
   try {
     await unlockWith(await rawKeyFromFace(readVault().face));
   } catch (failure) {
     if (dataKey || failure.name === "AbortError") return;
-    if (failure.name !== "NotAllowedError") {
-      $("lock-error").textContent = failure.message;
-    } else if (!automatic) {
+    if (failure.name === "NotAllowedError") {
       $("lock-note").textContent = FACE_CANCELLED;
+    } else {
+      $("lock-error").textContent = failure.message;
     }
   }
+}
+
+// While Face ID is being tried, the PIN is one tap away behind use-pin.
+function showPinField(shown) {
+  $("unlock-field").hidden = !shown;
+  $("forgot").hidden = !shown;
+  $("use-pin").hidden = shown;
+}
+
+function endFaceRun() {
+  faceRun = null;
+  abortFace();
+  showPinField(true);
+}
+
+// Asks for Face ID by itself, then hands over to the PIN. iOS may refuse a
+// prompt that no tap asked for; that counts as a try, so nobody gets stuck.
+async function autoFace(face) {
+  const run = {};
+  faceRun = run;
+  showPinField(false);
+  $("face-unlock").hidden = true;
+  $("lock-error").textContent = "";
+  $("lock-note").textContent = FACE_WAITING;
+  let note = FACE_FELL_BACK;
+  for (let tries = 0; tries < AUTO_FACE_TRIES; tries++) {
+    try {
+      const raw = await rawKeyFromFace(face);
+      if (faceRun !== run) return raw.fill(0);
+      return await unlockWith(raw);
+    } catch (failure) {
+      if (faceRun !== run) return;
+      if (failure.name === "NotAllowedError") continue;
+      $("lock-error").textContent = failure.message;
+      note = "";
+      break;
+    }
+  }
+  endFaceRun();
+  $("face-unlock").hidden = false;
+  $("lock-note").textContent = note;
+  $("unlock-pin").focus();
 }
 
 async function showFaceButton(face, tryNow) {
@@ -125,11 +172,12 @@ async function showFaceButton(face, tryNow) {
   $("face-unlock").hidden = !canUse;
   if (face && !canUse) $("lock-note").textContent = NO_FACE_HERE;
   if (canUse && tryNow && document.visibilityState === "visible") {
-    faceUnlock(true);
+    autoFace(face);
   }
 }
 
 function showLockScreen(tryFace) {
+  endFaceRun();
   $("setup").hidden = true;
   $("locked").hidden = false;
   $("face-unlock").hidden = true;
@@ -181,6 +229,7 @@ function lock(tryFace = false) {
   }
   $("search").value = "";
   $("add").querySelector("form")?.remove();
+  clearSpending();
   closeImport();
   closeExport();
   resetSecurity();
@@ -194,11 +243,13 @@ function lockIfAway() {
 // The privacy class covers the figures in the app switcher.
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") {
-    hiddenAt = Date.now();
+    // A prompt that hides the page must not start another on its way back.
+    hiddenAt = faceRun ? 0 : Date.now();
     document.body.classList.add("privacy");
     return;
   }
-  lockIfAway();
+  if (dataKey) lockIfAway();
+  else if (hiddenAt && !$("locked").hidden) boot(true);
   document.body.classList.remove("privacy");
 });
 window.addEventListener("pageshow", event => {
@@ -232,7 +283,13 @@ $("unlock-pin").oninput = event => {
   input.value = input.value.replace(/\D/g, "");
   if (input.value.length === input.maxLength) submitPin();
 };
-$("face-unlock").onclick = () => faceUnlock(false);
+$("face-unlock").onclick = faceUnlock;
+$("use-pin").onclick = () => {
+  endFaceRun();
+  $("face-unlock").hidden = false;
+  $("lock-note").textContent = "";
+  $("unlock-pin").focus();
+};
 $("forgot").onclick = () => {
   $("forgot-help").hidden = !$("forgot-help").hidden;
 };

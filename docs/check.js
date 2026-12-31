@@ -2,6 +2,8 @@
 const STORE_KEY = "money-tracker-v1";
 const CORRUPT_PREFIX = STORE_KEY + "-corrupt-";
 const KINDS = ["investment", "loan"];
+const CATEGORIES = ["food", "groceries", "travel", "home", "bills",
+  "shopping", "health", "fun", "other"];
 const MAX_CENTS = 100000000000000n;
 const MAX_UNITS = 1e12;
 const MAX_NAME_CHARS = 100;
@@ -9,8 +11,12 @@ const MAX_NOTE_CHARS = 500;
 const SAVE_ERROR =
   "Couldn't save on this phone: storage is full or blocked";
 
-const emptyData = () => ({ version: 1, next_entry_id: 1,
-  next_repayment_id: 1, entries: [], repayments: [] });
+// 2, so that an older copy of the app refuses this data instead of silently
+// dropping the spending on its next save.
+const DATA_VERSION = 2;
+const emptyData = () => ({ version: DATA_VERSION, next_entry_id: 1,
+  next_repayment_id: 1, next_expense_id: 1, entries: [], repayments: [],
+  expenses: [], payments: [] });
 const copy = value => JSON.parse(JSON.stringify(value));
 const chars = text => [...text].length;
 
@@ -79,14 +85,31 @@ const parseEntry = body => ({ kind: parseKind(body.kind),
   name: parseName(body.name), amount_cents: parseAmount(body.amount),
   date: parseDate(body.date), note: parseNote(body.note) });
 
+function parseCategory(value) {
+  if (!CATEGORIES.includes(value)) throw new Error("Choose a category");
+  return value;
+}
+
+const parseExpense = body => ({ category: parseCategory(body.category),
+  amount_cents: parseAmount(body.amount), date: parseDate(body.date),
+  note: parseNote(body.note) });
+
 // Checks a stored or imported backup and returns a clean copy of it.
 function checkBackup(raw) {
   const fail = reason => { throw new Error(reason); };
   const isId = n => Number.isSafeInteger(n) && n > 0;
-  if (!raw || raw.version !== 1) fail("unsupported version");
+  if (!raw || ![1, DATA_VERSION].includes(raw.version)) {
+    fail("unsupported version");
+  }
   if (!Array.isArray(raw.entries) || !Array.isArray(raw.repayments)) {
     fail("entries or repayments are missing");
   }
+  // Version 1 was written before spending existed.
+  const spending = raw.version === 1 ? [] : raw.expenses;
+  if (!Array.isArray(spending)) fail("spending is missing");
+  // Absent from backups written before payments could wait.
+  const waiting = raw.payments === undefined ? [] : raw.payments;
+  if (!Array.isArray(waiting)) fail("waiting payments are missing");
   const common = (row, seen, label) => {
     if (!row || !isId(row.id) || seen.has(row.id)) {
       fail(`${label} has a bad or repeated id`);
@@ -120,12 +143,22 @@ function checkBackup(raw) {
     }
     return { ...base, entry_id: row.entry_id };
   });
+  const spentIds = new Map();
+  const spentRow = kind => (row, i) => {
+    const base = common(row, spentIds, `${kind} ${i + 1}`);
+    return { ...base, category: parseCategory(row.category) };
+  };
+  const expenses = spending.map(spentRow("purchase"));
+  const payments = waiting.map(spentRow("waiting payment"));
   const nextId = (given, rows) => {
     const least = rows.reduce((max, r) => Math.max(max, r.id), 0) + 1;
     return isId(given) && given >= least ? given : least;
   };
-  return { version: 1,
+  return { version: DATA_VERSION,
     next_entry_id: nextId(raw.next_entry_id, entries),
     next_repayment_id: nextId(raw.next_repayment_id, repayments),
-    entries, repayments };
+    next_expense_id: nextId(
+      raw.version === 1 ? 1 : raw.next_expense_id,
+      [...expenses, ...payments]),
+    entries, repayments, expenses, payments };
 }

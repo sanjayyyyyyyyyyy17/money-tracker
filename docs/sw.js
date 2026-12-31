@@ -1,10 +1,13 @@
 // Only this app's caches are cleared: other GitHub Pages sites share this
 // origin. When changing files, bump VERSION here AND the ?v= on every
-// script/css URL in index.html.
-const VERSION = "3";
+// script/css URL in index.html, the fonts in app.css and the art.
+const VERSION = "5";
 const CACHE = `money-tracker-v${VERSION}`;
-const VERSIONED = ["app.css", "check.js", "vault.js", "store.js", "faceid.js",
-  "app.js", "backup.js", "security.js", "setup.js", "lock.js"];
+const VERSIONED = ["app.css", "fonts/HazelNotch.woff2",
+  "fonts/LedgerText.woff2", "art/spending.svg", "icons.js", "check.js",
+  "vault.js", "store.js", "expenses.js", "faceid.js", "app.js",
+  "spending.js", "purchase.js", "pay.js", "backup.js", "security.js",
+  "setup.js", "lock.js"];
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   ...VERSIONED.map(name => `./${name}?v=${VERSION}`),
   "./icons/icon-192.png", "./icons/icon-512.png",

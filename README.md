@@ -1,7 +1,8 @@
 # Money tracker
 
 Tracks principal put into investments and lent to people, and what has come
-back. Runs only on this computer.
+back. The Mac version runs only on this computer; the phone app also tracks
+everyday spending.
 
 ## Run
 
@@ -24,6 +25,13 @@ To back up, stop the server and copy `tracker.db`.
 iPhone Home Screen. Its data lives only on the phone, separate from
 `tracker.db`; the two do not sync.
 
+### Spending
+
+Purchases are kept by month and category, apart from the money that is still
+to come back. "Already paid" records one straight away. "Pay now" copies the
+amount and opens Google Pay, PhonePe or Paytm. UPI apps report nothing back,
+so the purchase waits, uncounted, until you say whether it went through.
+
 ### Lock
 
 On first launch the app asks for a 4-digit PIN, and the data saved on the
@@ -35,7 +43,8 @@ enough to protect a copied backup file on its own, so keep backups somewhere
 private.
 
 Face ID unlock (iOS 18 or later) can be turned on after setup or in the
-Security box. The PIN always works as well. With Face ID on, a forgotten PIN
+Security box. The app then asks for Face ID when it opens and, after two
+failed tries, for the PIN. The PIN always works as well. With Face ID on, a forgotten PIN
 can be replaced: unlock with Face ID and use Change PIN.
 
 A forgotten PIN with no Face ID means the data and the encrypted backups
@@ -73,7 +82,8 @@ there; entries are stored on the phone and never uploaded.
    The Home Screen app keeps its own data, separate from Safari tabs.
 
 After changing anything in `docs/`, bump `VERSION` in `docs/sw.js` and the
-`?v=` on every script and CSS URL in `docs/index.html`, so phones pick up the
-new version.
+`?v=` on every script and CSS URL in `docs/index.html`, the fonts in
+`docs/app.css` and the art in `docs/spending.js`, so phones pick up the new
+version.
 
 This repository is personal: push only to the `sanjayyyyyyyyyyy17` account.

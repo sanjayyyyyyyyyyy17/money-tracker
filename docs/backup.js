@@ -3,7 +3,8 @@ const LAST_BACKUP_KEY = "money-tracker-last-backup";
 const STALE_BACKUP_DAYS = 30;
 const DAY_MS = 86400000;
 const REVOKE_DELAY_MS = 60000;
-const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
+// Above what the phone's storage can hold, so every export can come back.
+const MAX_BACKUP_BYTES = 8 * 1024 * 1024;
 const BACKUP_FORMAT = "money-tracker-backup";
 const BACKUP_VERSION = 2;
 const BACKUP_AAD = "money-tracker-backup-v2";
@@ -20,7 +21,8 @@ function renderBackupStatus() {
     $("backup-error").textContent = failure.message;
   }
   if (!isDate(last)) last = null;
-  const stale = !last || (store.entries.length > 0 &&
+  const records = store.entries.length + store.expenses.length;
+  const stale = !last || (records > 0 &&
     (Date.parse(today()) - Date.parse(last)) / DAY_MS > STALE_BACKUP_DAYS);
   const line = $("last-backup");
   line.textContent = last ? `Last backup: ${last}` : "No backup yet";
@@ -135,7 +137,9 @@ async function applyBackup(raw) {
     return;
   }
   if (!dataKey || !confirm("Replace everything on this phone with " +
-      `${data.entries.length} entries from the backup?`)) return;
+      `${data.entries.length} entries and ` +
+      `${data.expenses.length + data.payments.length} ` +
+      "purchases from the backup?")) return;
   try {
     await change(next => { Object.assign(next, data); });
   } catch (failure) {
@@ -195,9 +199,9 @@ async function importEncrypted(event) {
 }
 
 function eraseAll() {
-  if (!confirm("Erase every entry and return on this phone?")) return;
+  if (!confirm("Erase every purchase, entry and return on this phone?")) return;
   if (!confirm("This can't be undone. Erase everything?")) return;
-  const owned = [VAULT_KEY, LOCKOUT_KEY, LAST_BACKUP_KEY];
+  const owned = [VAULT_KEY, LOCKOUT_KEY, LAST_BACKUP_KEY, UPI_APP_KEY];
   try {
     for (const key of Object.keys(localStorage)) {
       if (key.startsWith(STORE_KEY) || owned.includes(key)) {

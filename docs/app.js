@@ -19,6 +19,17 @@ function el(tag, props, ...children) {
   return node;
 }
 
+function svgIcon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const path = document.createElementNS(svg.namespaceURI, "path");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", "glyph");
+  path.setAttribute("d", ICONS[name]);
+  svg.append(path);
+  return svg;
+}
+
 function today() {
   const d = new Date();
   const two = n => String(n).padStart(2, "0");
@@ -199,6 +210,8 @@ async function load() {
     renderSummary(data.summary);
     renderList();
     renderBackupStatus();
+    await loadSpending();
+    await loadWaiting();
     $("banner").textContent = "";
   } catch (failure) {
     $("banner").textContent = "Could not load: " + failure.message;
@@ -215,6 +228,30 @@ for (const name of Object.keys(FILTERS)) {
     } }));
 }
 $("search").oninput = renderList;
+
+function showPanel(name) {
+  for (const button of $("nav").children) {
+    const on = button.dataset.panel === name;
+    $(`panel-${button.dataset.panel}`).hidden = !on;
+    if (on) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  }
+  window.scrollTo(0, 0);
+}
+
+for (const button of $("nav").children) {
+  button.onclick = () => showPanel(button.dataset.panel);
+}
+for (const node of document.querySelectorAll("[data-icon]")) {
+  node.prepend(svgIcon(node.dataset.icon));
+}
+const symbol = svgIcon("lock");
+symbol.setAttribute("viewBox", "10 4 44 56");
+symbol.setAttribute("class", "symbol");
+symbol.firstChild.setAttribute("d", SYMBOL);
+$("brand").prepend(symbol);
+showPanel("spending");
+
 navigator.storage?.persist?.()?.catch(() => {});
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
