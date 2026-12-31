@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money tracker redesign, step 1</title>
+<style>
+@font-face{font-family:"Hazel Notch";src:url(data:font/woff2;base64,{{DISPLAY}})}
+@font-face{font-family:"Source Sans 3";font-weight:200 900;src:url(data:font/woff2;base64,{{BODY}})}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#F6F7F4;color:#20241C;font:17px/1.5 "Source Sans 3",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:64px 32px 96px}
+header{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+header svg{height:44px;display:block}
+section{border-top:1px solid #D8DCD1;margin-top:56px;padding-top:24px;display:grid;grid-template-columns:200px 1fr;gap:32px}
+section>*{min-width:0}
+h2{font-size:17px;font-weight:650}
+h3{font-size:16px;font-weight:650;margin-top:12px}
+p{max-width:60ch}
+small,li p,.steps p,.note{color:#5A6052;font-size:15px;line-height:1.4}
+ul{list-style:none}
+.lead{font-size:22px;line-height:1.4;max-width:44ch}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:32px}
+.logo{display:grid;grid-template-columns:auto 1fr;gap:72px;align-items:center}
+.logo svg{display:block}
+.marks{display:grid;gap:32px}
+.marks>svg{height:56px;max-width:100%;justify-self:start}.marks{min-width:0}
+.row{display:flex;gap:32px;align-items:flex-end;flex-wrap:wrap}
+.row span{display:grid;gap:8px;justify-items:start}
+.pair{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:40px}
+.pair div{height:152px;display:grid;place-items:center;border:1px solid #D8DCD1}
+.pair svg{height:38px;max-width:85%}
+.pair .dark{background:#20241C;color:#F6F7F4;border-color:#20241C}
+.pair .app svg{height:96px;border-radius:22px}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:32px 16px}
+.swatches i{display:block;height:88px;border:1px solid #D8DCD1}
+.icons{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 24px}
+.icons svg{display:inline-block;vertical-align:bottom}
+.icons .small{margin-left:20px}
+.gridnote{display:flex;gap:32px;align-items:center;margin-top:48px;flex-wrap:wrap}
+.illo svg{width:100%;max-width:560px;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.group{color:#5A6052;margin-bottom:20px}.more{max-width:none;margin-top:56px;padding-top:24px;border-top:1px solid #D8DCD1}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}.tabs h3{margin-top:0}
+.d{font-family:"Hazel Notch"}
+.glyphs{font-size:92px;line-height:1.15;margin-left:-6px;white-space:nowrap}
+.words{font-size:48px;line-height:1.2;margin-top:24px}
+.fine{font-size:22px;margin-top:8px}
+.body{margin-top:32px;padding-top:24px;border-top:1px solid #D8DCD1}
+@media(max-width:760px){main{padding:32px 20px}section{grid-template-columns:1fr;gap:16px}.steps,.logo,.pair,.two,.tabs{grid-template-columns:1fr}.swatches,.icons{grid-template-columns:1fr 1fr}.glyphs{font-size:64px;white-space:normal}.words{font-size:34px}}
+</style></head><body><main>
+<header>{{COMBINED}}<p class="note">Redesign, step 1 of 3, now with spending</p></header>
+
+<section><h2>The idea</h2><div>
+<p class="lead">A tally stick. For centuries every sum was cut as a notch, and money that had to come back got its stick split in two. One object covers both sides of this app: what you spend, and what you are owed.</p>
+<div class="steps">{{STEPS}}</div></div></section>
+
+<section><h2>Logo</h2><div>
+<div class="logo">{{SYMBOL_BIG}}<div class="marks">{{WORDMARK}}<div class="row">{{SIZES}}</div>
+<p class="note">The upper notch runs through both halves: money that comes back. The lower one has no partner: money spent. Together they read as a P, for paisa.</p></div></div>
+<div class="pair"><div>{{COMBINED}}</div><div class="dark">{{COMBINED}}</div><div class="app">{{APPICON}}</div></div></div></section>
+
+<section><h2>Palette</h2><ul class="swatches">{{SWATCHES}}</ul></section>
+
+<section><h2>Icons</h2><div><p class="group">Spending</p><ul class="icons">{{ICONS_SPENT}}</ul><p class="group more">Lent, invested and the app itself</p><ul class="icons">{{ICONS_BACK}}</ul>
+<div class="gridnote">{{GRID}}<p class="note">All icons use a 24 px grid, a 1.75 px line, square ends and sharp corners. The 45&deg; notch from the logo, marked in red here, appears in every icon.</p></div></div></section>
+
+<section><h2>Illustrations</h2><div class="illo two"><div>{{SPENDING}}
+<h3>Nothing spent this month</h3><p class="note">For an empty spending list: every purchase is a notch on the stick.</p></div><div>{{ILLO}}
+<h3>No entries yet</h3><p class="note">For an empty lending list: a blank stick, a knife, and a dotted line where the first notch will go.</p></div></div></section>
+
+<section><h2>How the app is arranged</h2><ul class="tabs"><li><h3>Spending</h3><p>This month's total, where it went by category, and each purchase.</p></li><li><h3>Coming back</h3><p>Everything the app does today: investments, money lent and returns.</p></li><li><h3>Settings</h3><p>PIN and Face ID, backup, and erasing data.</p></li></ul></section>
+
+<section><h2>Font</h2><div>
+<p class="d glyphs">H O n o a e s 0 1 2</p>
+<p class="d words">Money tracker 2100</p>
+<p class="d fine">Money tracker 2100</p>
+<p class="note" style="margin-top:16px">Round on the outside like bark, cut at 45&deg; on the inside like the notches. For headings and large numbers only.</p>
+<div class="body"><p>Paired with Source Sans 3 for everything else: Lent to a friend on 12 March 2026, ₹12,500.50 still to come back.</p></div></div></section>
+</main></body></html>
