@@ -8,12 +8,13 @@ for (const category of CATEGORIES) {
     el("span", { textContent: CATEGORY_NAMES[category] })));
 }
 
-// A saved split can't be changed here, so editing only says where it went.
-function showPaidSplit(expense) {
-  $("purchase-split").replaceChildren(...(expense.paid_cents ? [el("p",
-    { className: "aside", textContent:
-      `Your share of ${rupees(expense.paid_cents)}. What your friends owe ` +
-      "is under Coming back." })] : []));
+// A saved split or payer can't be changed here, so editing only says where
+// it went.
+function showPaidSplit({ paid_cents, paid_by }) {
+  const text = paid_by ? `${paid_by} paid. What you owe is under Coming back.`
+    : paid_cents ? `Your share of ${rupees(paid_cents)}. What your friends ` +
+      "owe is under Coming back." : "";
+  $("purchase-split").replaceChildren(...(text ? [asideLine(text)] : []));
 }
 
 function openPurchase(expense) {
@@ -22,9 +23,6 @@ function openPurchase(expense) {
   resetSplit();
   $("purchase-error").textContent = "";
   $("sheet-title").textContent = expense ? "Edit purchase" : "Add a purchase";
-  $("purchase-save").textContent = expense ? "Save changes" : "Already paid";
-  $("purchase-save").classList.toggle("primary", Boolean(expense));
-  $("purchase-pay").hidden = Boolean(expense);
   showPayApp();
   $("purchase-delete").hidden = !expense;
   $("purchase-date").value = expense ? expense.date : today();
@@ -74,11 +72,16 @@ function readPurchase() {
     // People type 1,200 the way it is printed.
     amount: $("purchase-amount").value.replaceAll(",", ""),
     category: $("purchase-categories").querySelector(":checked")?.value };
-  if (!editingPurchase) body.shares = splitShares();
+  const payer = $("paid-by");
+  if (!editingPurchase) {
+    body.shares = splitShares();
+    if (payer) body.paid_by = payer.value.trim();
+  }
   if (!body.amount.trim()) throw new Error("Enter an amount");
   parseAmount(body.amount);
   parseExpense(body);
   parseShares(body.shares, parseAmount(body.amount));
+  if (payer && !body.paid_by) throw new Error("Enter who paid");
   return body;
 }
 
@@ -93,10 +96,17 @@ $("purchase-form").onsubmit = event => {
     if (!await api("POST", "/api/expenses", body)) showPanel("back");
   }, $("purchase-date").value.slice(0, 7));
 };
-$("purchase-delete").onclick = () => {
-  if (!confirm(editingPurchase.paid_cents
+function deleteQuestion({ paid_cents, paid_by }) {
+  if (paid_by) {
+    return "Delete this purchase? What you owe stays under Coming back.";
+  }
+  return paid_cents
     ? "Delete this purchase? What your friends owe stays under Coming back."
-    : "Delete this purchase?")) return;
+    : "Delete this purchase?";
+}
+
+$("purchase-delete").onclick = () => {
+  if (!confirm(deleteQuestion(editingPurchase))) return;
   applyPurchase(() => api("DELETE", `/api/expenses/${editingPurchase.id}`));
 };
 $("add-purchase").onclick = () => openPurchase(null);

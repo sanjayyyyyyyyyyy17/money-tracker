@@ -70,8 +70,6 @@ function showApp() {
   $("app").hidden = false;
   $("lock-button").hidden = false;
   $("unlock-pin").value = "";
-  $("add").querySelector("form")?.remove();
-  $("add").append(entryForm(null));
   load().then(askNext);
   renderSecurity();
 }
@@ -222,15 +220,13 @@ function lock(tryFace = false) {
   dataKey = null;
   store = emptyData();
   state.entries = [];
-  state.expanded.clear();
   $("app").hidden = true;
   $("lock-button").hidden = true;
-  for (const id of ["cards", "headline", "split", "list", "banner",
-    "storage-banner", "backup-error", "last-backup"]) {
+  for (const id of ["banner", "storage-banner", "backup-error",
+    "last-backup"]) {
     $(id).replaceChildren();
   }
-  $("search").value = "";
-  $("add").querySelector("form")?.remove();
+  clearBack();
   clearSpending();
   closeImport();
   closeExport();

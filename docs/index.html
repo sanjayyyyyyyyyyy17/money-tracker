@@ -18,7 +18,7 @@
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./app.css?v=6">
+<link rel="stylesheet" href="./app.css?v=7">
 </head>
 <body>
 <main>
@@ -30,7 +30,7 @@
   <p class="error" id="storage-banner"></p>
   <p class="error" id="banner"></p>
   <section id="landing" hidden>
-    <img src="./art/landing.svg?v=6" alt="">
+    <img src="./art/landing.svg?v=7" alt="">
     <h1>What you spent.<br>What comes back.</h1>
     <p>Your spending, the money you've lent and your investments. Kept only
       on this phone.</p>
@@ -114,14 +114,17 @@
   </section>
   <section id="panel-back" hidden>
   <h1>Coming back</h1>
-  <div class="grid" id="cards"></div>
-  <p class="headline" id="headline"></p>
-  <div class="grid" id="split"></div>
-  <section class="box gap-top" id="add"><h2>Add</h2></section>
-  <div class="row tabs" id="tabs"></div>
+  <p class="total" id="back-total"></p>
+  <p class="aside" id="back-aside"></p>
+  <p class="aside" id="back-owe"></p>
+  <figure id="back-stick"></figure>
+  <button type="button" id="add-entry" class="primary wide"
+          data-icon="add">Add money</button>
   <input type="search" id="search" placeholder="Search name or note"
-         aria-label="Search name or note">
-  <div id="list" class="gap-top"></div>
+         aria-label="Search name or note" hidden>
+  <div id="back-people"></div>
+  <div id="back-investments"></div>
+  <div id="back-settled"></div>
   </section>
   <section id="panel-settings" hidden>
   <h1>Settings</h1>
@@ -282,21 +285,27 @@
   </dialog>
   </div>
 </main>
-<script src="./icons.js?v=6"></script>
-<script src="./check.js?v=6"></script>
-<script src="./vault.js?v=6"></script>
-<script src="./store.js?v=6"></script>
-<script src="./expenses.js?v=6"></script>
-<script src="./faceid.js?v=6"></script>
-<script src="./app.js?v=6"></script>
-<script src="./spending.js?v=6"></script>
-<script src="./purchase.js?v=6"></script>
-<script src="./split.js?v=6"></script>
-<script src="./pay.js?v=6"></script>
-<script src="./backup.js?v=6"></script>
-<script src="./security.js?v=6"></script>
-<script src="./setup.js?v=6"></script>
-<script src="./landing.js?v=6"></script>
-<script src="./lock.js?v=6"></script>
+<script src="./icons.js?v=7"></script>
+<script src="./check.js?v=7"></script>
+<script src="./vault.js?v=7"></script>
+<script src="./store.js?v=7"></script>
+<script src="./expenses.js?v=7"></script>
+<script src="./people.js?v=7"></script>
+<script src="./faceid.js?v=7"></script>
+<script src="./app.js?v=7"></script>
+<script src="./sheets.js?v=7"></script>
+<script src="./spending.js?v=7"></script>
+<script src="./purchase.js?v=7"></script>
+<script src="./split.js?v=7"></script>
+<script src="./pay.js?v=7"></script>
+<script src="./returnstick.js?v=7"></script>
+<script src="./back.js?v=7"></script>
+<script src="./person.js?v=7"></script>
+<script src="./entry.js?v=7"></script>
+<script src="./backup.js?v=7"></script>
+<script src="./security.js?v=7"></script>
+<script src="./setup.js?v=7"></script>
+<script src="./landing.js?v=7"></script>
+<script src="./lock.js?v=7"></script>
 </body>
 </html>

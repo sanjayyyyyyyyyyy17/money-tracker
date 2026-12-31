@@ -34,7 +34,16 @@ so the purchase waits, uncounted, until you say whether it went through.
 
 A purchase can be split with friends. Your share counts as spending; each
 friend's share is added to Coming back as money lent. With "All for them",
-the whole amount is lent and nothing is added to your spending.
+the whole amount is lent and nothing is added to your spending. With "A friend
+paid for me", the purchase counts as your spending and as money you owe.
+
+### Coming back
+
+Shows the principal still to come back, out of everything put out. Each friend
+has one line with the net of what they owe you and what you owe them. A
+payment clears that friend's oldest entries first, and when you owe each other
+the same, both sides are settled. A reminder opens WhatsApp with a message you
+can change before sending it yourself.
 
 ### Lock
 

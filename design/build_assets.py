@@ -54,6 +54,9 @@ ICONS = {
     "money-lent": ("Money lent", "The two halves, apart",
                    "M3.5 3.5H9V8L7 10L9 12V20.5H3.5Z"
                    "M15 3.5H20.5V12.5L15 18V12L17 10L15 8Z"),
+    "owed": ("Money you owe", "An arrow leaving its notch",
+             "M3.5 3.5H9V9.5L6.5 12L9 14.5V20.5H3.5Z"
+             "M17.5 8L21.5 12L17.5 16M21.5 12H11"),
     "record-return": ("Record return", "An arrow coming home to its notch",
                       "M3.5 3.5H9V9.5L6.5 12L9 14.5V20.5H3.5Z"
                       "M15 8L11 12L15 16M11 12H21.5"),

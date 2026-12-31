@@ -146,7 +146,6 @@ async function applyBackup(raw) {
     $("backup-error").textContent = failure.message;
     return;
   }
-  state.expanded.clear();
   await load();
 }
 

@@ -59,7 +59,8 @@ function listEntries() {
   const entries = [...store.entries].sort((a, b) => byDate(b, a))
     .map(row => entryJson(store, row))
     .sort((a, b) => (a.status === "settled") - (b.status === "settled"));
-  const summary = totals(entries);
+  // What you owe is not money coming back.
+  const summary = totals(entries.filter(e => e.kind !== "debt"));
   summary.by_kind = Object.fromEntries(KINDS.map(
     kind => [kind, totals(entries.filter(e => e.kind === kind))]));
   summary.open_count = entries.filter(e => e.status === "open").length;
@@ -101,6 +102,13 @@ async function updateEntry(id, body) {
   });
 }
 
+function addRepayment(data, entryId, values) {
+  const row = { id: data.next_repayment_id++, entry_id: entryId, ...values,
+    created_at: timestamp() };
+  data.repayments.push(row);
+  return row;
+}
+
 async function createRepayment(entryId, body) {
   const values = { amount_cents: parseAmount(body.amount),
     date: parseDate(body.date), note: parseNote(body.note) };
@@ -111,10 +119,7 @@ async function createRepayment(entryId, body) {
       throw new Error("That's more than what's still owed " +
         `(${plain(owed)})`);
     }
-    const row = { id: data.next_repayment_id++, entry_id: entryId,
-      ...values, created_at: timestamp() };
-    data.repayments.push(row);
-    return repaymentJson(row);
+    return repaymentJson(addRepayment(data, entryId, values));
   });
 }
 
@@ -139,6 +144,15 @@ async function api(method, url, body) {
   const confirmed = /^\/api\/payments\/(\d{1,18})\/confirm$/.exec(url);
   if (url === "/api/entries" && method === "GET") return listEntries();
   if (url === "/api/entries" && method === "POST") return createEntry(body);
+  if (url === "/api/people" && method === "GET") {
+    return { people: listPeople(listEntries().entries) };
+  }
+  if (url === "/api/people/payment" && method === "POST") {
+    return recordPersonPayment(body);
+  }
+  if (url === "/api/people/clear" && method === "POST") {
+    return clearPerson(body);
+  }
   if (sub && method === "POST") return createRepayment(Number(sub[1]), body);
   if (month && method === "GET") return listExpenses(month[1]);
   if (url === "/api/expenses" && method === "POST") return createExpense(body);

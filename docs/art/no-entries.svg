@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 180"><g transform="translate(-18)"><g fill="none" stroke="#20241C" stroke-width="2"
+ stroke-linejoin="miter" stroke-linecap="butt">
+<path fill="#FFFFFF" d="M40 118H270V156H40C31 156 26 148 26 137S31 118 40 118Z"/>
+<path fill="#E3D6BC" d="M92 118H214L200 132H106Z"/>
+<ellipse fill="#E3D6BC" cx="270" cy="137" rx="10" ry="19"/>
+<ellipse cx="270" cy="137" rx="4.5" ry="9"/>
+<path d="M44 130H56M50 144H70M96 146H110M150 144H172M206 146H218M232 129H246M228 141H236"/>
+<path d="M64 118V108H74V118"/>
+<path fill="#E8ECDD" d="M69 108C52 104 42 92 42 72C62 74 74 86 69 108Z"/>
+<path d="M69 108C64 96 56 86 48 78M61 92L62 82M55 86L47 87"/>
+<path stroke="#4F5D2F" stroke-dasharray="4 3" d="M136 118L150 132L164 118"/>
+<g transform="translate(150 112) rotate(-45)">
+<path fill="#FFFFFF" d="M0 0L16 -9H66V9H9Z"/>
+<path d="M22 -2H58"/>
+<path fill="#4F5D2F" d="M66 -11H134C140 -11 143 -6 143 0S140 11 134 11H66Z"/>
+<path fill="#F6F7F4" stroke="none" d="M88 -5L93 0L88 5L83 0ZM116 -5L121 0L116 5L111 0Z"/>
+</g>
+<path d="M18 176H112M128 176H238M254 176H302"/>
+<path fill="#E3D6BC" d="M178 176L186 168H200L192 176ZM206 176L211 171H219L214 176Z"/>
+</g></g></svg>

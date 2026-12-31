@@ -70,7 +70,7 @@ function friendRow() {
   const name = el("input", { type: "text", placeholder: "Name",
     maxLength: 100, autocomplete: "off" });
   name.setAttribute("aria-label", "Friend's name");
-  name.setAttribute("list", "friend-names");
+  name.setAttribute("list", "people-names");
   const share = el("input", { type: "text", className: "share",
     inputMode: "decimal", autocomplete: "off", placeholder: "0",
     oninput: () => {
@@ -84,14 +84,6 @@ function friendRow() {
   const row = el("div", { className: "friend" }, name, share, remove);
   remove.onclick = () => removeFriend(row);
   return row;
-}
-
-// People already owing money, to pick from while typing.
-function friendNames() {
-  const names = new Set(state.entries
-    .filter(e => e.kind === "loan").map(e => e.name));
-  return el("datalist", { id: "friend-names" },
-    ...[...names].map(value => el("option", { value })));
 }
 
 function openSplit() {
@@ -108,18 +100,49 @@ function openSplit() {
     rows, add,
     el("p", { className: "aside", id: "split-mine" }),
     el("button", { type: "button", className: "link",
-      textContent: "Don't split", onclick: resetSplit })),
-  friendNames());
+      textContent: "Don't split", onclick: resetSplit })));
+  fillPeopleNames();
   updateSplit();
   first.querySelector("input").focus();
+}
+
+// While a friend paid there is nothing to pay now, only to save.
+function showFriendPaid(on) {
+  const editing = Boolean(editingPurchase);
+  const save = $("purchase-save");
+  save.textContent = editing ? "Save changes"
+    : on ? "Save purchase" : "Already paid";
+  save.classList.toggle("primary", editing || on);
+  $("purchase-pay").hidden = editing || on;
+  showPayApp();
+  if (on) $("pay-app-change").hidden = true;
+}
+
+function openPaidBy() {
+  const name = el("input", { type: "text", id: "paid-by", maxLength: 100,
+    autocomplete: "off" });
+  name.setAttribute("list", "people-names");
+  $("purchase-split").replaceChildren(el("section", {},
+    el("label", {}, el("span", { textContent: "Who paid?" }), name),
+    el("p", { className: "aside", textContent:
+      "This counts as your spending, and as money you owe them." }),
+    el("button", { type: "button", className: "link",
+      textContent: "I paid myself", onclick: resetSplit })));
+  fillPeopleNames();
+  showFriendPaid(true);
+  name.focus();
 }
 
 // Back to closed: no name or share stays in the page.
 function resetSplit() {
   splitTyped = false;
-  $("purchase-split").replaceChildren(el("button", { type: "button",
-    className: "link", textContent: "Split with friends",
-    onclick: openSplit }));
+  const link = (textContent, onclick) => el("button",
+    { type: "button", className: "link", textContent, onclick });
+  $("purchase-split").replaceChildren(el("div", { className: "row" },
+    link("Split with friends", openSplit),
+    link("A friend paid for me", openPaidBy)));
+  clearPeopleNames();
+  showFriendPaid(false);
 }
 
 // What the sheet holds; empty when not split.

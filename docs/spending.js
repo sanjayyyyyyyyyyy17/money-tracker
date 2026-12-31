@@ -133,17 +133,16 @@ function categoryRow(row, data) {
 }
 
 function moneyLine(row, detail, onclick) {
-  return el("button", { type: "button", className: "line", onclick },
-    svgIcon(row.category),
-    el("span", { className: "what" },
-      el("span", { textContent: row.note || CATEGORY_NAMES[row.category] }),
-      ...(detail ? [el("small", { textContent: detail })] : [])),
-    el("span", { className: "sum", textContent: rupees(row.amount_cents) }));
+  return iconLine(row.category, row.note || CATEGORY_NAMES[row.category],
+    detail, rupees(row.amount_cents), onclick);
 }
 
 // The category is already the title of a purchase without a note.
-function purchaseDetail({ category, note, paid_cents }) {
+function purchaseDetail({ category, note, paid_cents, paid_by }) {
   const name = note ? CATEGORY_NAMES[category] : "";
+  if (paid_by) {
+    return name ? `${name}, paid by ${paid_by}` : `Paid by ${paid_by}`;
+  }
   if (!paid_cents) return name;
   const share = `your share of ${rupees(paid_cents)}`;
   return name ? `${name}, ${share}` : "Y" + share.slice(1);
@@ -168,7 +167,7 @@ function purchaseDays(expenses) {
 function emptyMonth(data) {
   const now = data.month === today().slice(0, 7);
   return el("div", { className: "empty" },
-    el("img", { src: "./art/spending.svg?v=6", alt: "" }),
+    el("img", { src: "./art/spending.svg?v=7", alt: "" }),
     el("h2", { textContent: `Nothing spent in ${monthOnly(data.month)}` }),
     el("p", { textContent: now
       ? "Each purchase you add cuts a notch in this month\u2019s stick."
@@ -185,10 +184,7 @@ function renderSpending(data) {
   $("month-name").textContent =
     `${monthOnly(data.month)} ${data.month.slice(0, 4)}`;
   $("month-next").disabled = data.month >= current;
-  const total = rupees(data.total_cents);
-  $("month-total").textContent = total;
-  $("month-total").classList.toggle("long", total.length > 9);
-  $("month-total").classList.toggle("longer", total.length > 13);
+  showTotal($("month-total"), data.total_cents);
   $("month-compare").textContent = data.previous_total_cents
     ? `${before} came to ${rupees(data.previous_total_cents)}`
     : `Nothing recorded in ${before}`;

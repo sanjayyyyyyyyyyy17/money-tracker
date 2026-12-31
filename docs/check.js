@@ -1,7 +1,7 @@
 // Limits, field validation and the backup format check.
 const STORE_KEY = "money-tracker-v1";
 const CORRUPT_PREFIX = STORE_KEY + "-corrupt-";
-const KINDS = ["investment", "loan"];
+const KINDS = ["investment", "loan", "debt"];
 const CATEGORIES = ["food", "groceries", "travel", "home", "bills",
   "shopping", "health", "fun", "other"];
 const MAX_CENTS = 100000000000000n;
@@ -12,9 +12,9 @@ const MAX_SHARES = 20;
 const SAVE_ERROR =
   "Couldn't save on this phone: storage is full or blocked";
 
-// 3, so that an older copy of the app refuses this data instead of silently
-// dropping the splits on its next save.
-const DATA_VERSION = 3;
+// 4, so that an older copy of the app refuses this data instead of silently
+// dropping what you owe and who paid on its next save.
+const DATA_VERSION = 4;
 const emptyData = () => ({ version: DATA_VERSION, next_entry_id: 1,
   next_repayment_id: 1, next_expense_id: 1, entries: [], repayments: [],
   expenses: [], payments: [] });
@@ -69,7 +69,7 @@ function parseNote(value) {
 
 function parseKind(value) {
   if (!KINDS.includes(value)) {
-    throw new Error("Kind must be investment or loan");
+    throw new Error("Kind must be investment, loan or debt");
   }
   return value;
 }
@@ -125,6 +125,18 @@ function checkPaid(row, kept, label) {
   return { ...kept, paid_cents: paid };
 }
 
+// The friend who paid for a purchase, who is owed all of it.
+function checkPayer(row, kept, label) {
+  if (row.paid_by === undefined) return kept;
+  const bad = new Error(`${label} has a bad payer`);
+  if (row.paid_cents !== undefined) throw bad;
+  try {
+    return { ...kept, paid_by: parseName(row.paid_by) };
+  } catch (failure) {
+    throw bad;
+  }
+}
+
 // The stored shares of a waiting payment, already in cents.
 function checkShares(row, kept, label) {
   const bad = new Error(`${label} has a bad split`);
@@ -149,7 +161,7 @@ function checkShares(row, kept, label) {
 function checkBackup(raw) {
   const fail = reason => { throw new Error(reason); };
   const isId = n => Number.isSafeInteger(n) && n > 0;
-  if (!raw || ![1, 2, DATA_VERSION].includes(raw.version)) {
+  if (!raw || ![1, 2, 3, DATA_VERSION].includes(raw.version)) {
     fail("unsupported version");
   }
   if (!Array.isArray(raw.entries) || !Array.isArray(raw.repayments)) {
@@ -199,8 +211,11 @@ function checkBackup(raw) {
     const base = common(row, spentIds, `${kind} ${i + 1}`);
     return { ...base, category: parseCategory(row.category) };
   };
-  const expenses = spending.map((row, i) => checkPaid(row,
-    spentRow("purchase")(row, i), `purchase ${i + 1}`));
+  const expenses = spending.map((row, i) => {
+    const label = `purchase ${i + 1}`;
+    return checkPayer(row, checkPaid(row, spentRow("purchase")(row, i), label),
+      label);
+  });
   const payments = waiting.map((row, i) => checkShares(row,
     spentRow("waiting payment")(row, i), `waiting payment ${i + 1}`));
   const nextId = (given, rows) => {
