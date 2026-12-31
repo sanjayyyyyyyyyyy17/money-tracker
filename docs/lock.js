@@ -222,6 +222,7 @@ function lock(tryFace = false) {
   store = emptyData();
   state.entries = [];
   $("app").hidden = true;
+  dropLeaving();
   for (const id of ["banner", "storage-banner", "backup-error",
     "last-backup", "upi-line"]) {
     $(id).replaceChildren();

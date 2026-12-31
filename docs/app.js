@@ -12,17 +12,6 @@ function el(tag, props, ...children) {
   return node;
 }
 
-function svgIcon(name) {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  const path = document.createElementNS(svg.namespaceURI, "path");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("class", "glyph");
-  path.setAttribute("d", ICONS[name]);
-  svg.append(path);
-  return svg;
-}
-
 function today() {
   const d = new Date();
   const two = n => String(n).padStart(2, "0");

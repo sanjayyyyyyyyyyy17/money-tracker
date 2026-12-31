@@ -3,18 +3,6 @@ const sheets = [];
 const peopleNames = el("datalist", { id: "people-names" });
 $("app").append(peopleNames);
 
-// A tap beside a sheet closes it, unless something was typed into it.
-function closeOnOutsideTap(dialog, close) {
-  let typed = false;
-  dialog.addEventListener("input", () => { typed = true; });
-  dialog.addEventListener("close", () => { typed = false; });
-  dialog.addEventListener("click", ({ target, clientX: x, clientY: y }) => {
-    if (target !== dialog || typed) return;
-    const { left, right, top, bottom } = dialog.getBoundingClientRect();
-    if (x < left || x > right || y < top || y > bottom) close();
-  });
-}
-
 // The keyboard's return key puts the keyboard away. It must not save a form
 // that is still being filled in.
 document.addEventListener("keydown", event => {
@@ -42,7 +30,7 @@ function makeSheet(id) {
       if (!dialog.open) dialog.showModal();
     },
     close() {
-      if (dialog.open) dialog.close();
+      closeDialog(dialog);
       empty();
     } };
   shut.onclick = sheet.close;

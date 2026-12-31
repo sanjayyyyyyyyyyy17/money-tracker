@@ -64,9 +64,11 @@ them to scan. The code is made on the phone from the UPI ID saved in Settings.
 UPI reports nothing back, so you record the payment yourself once it arrives.
 
 A reminder can ask for any amount up to what is owed. With a UPI ID saved, it
-carries a link to `pay.html`, which works without the app: it opens the
-friend's UPI app with the amount filled in, or shows the code. The details are
-in the part of the link after `#`, which is never sent to the site.
+carries a link to `pay.html`, which works without the app. On Android the link
+brings up the phone's list of UPI apps. On an iPhone the page opens a "Pay
+with" panel with a button for each app. The amount is filled in, and the page
+also shows the code. The details are in the part of the link after `#`, which
+is never sent to the site.
 
 ### Lock
 

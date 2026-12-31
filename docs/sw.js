@@ -1,11 +1,12 @@
 // Only this app's caches are cleared: other GitHub Pages sites share this
 // origin. When changing files, bump VERSION here AND the ?v= on every
 // script/css URL in index.html, the fonts in app.css and the art.
-const VERSION = "13";
+const VERSION = "14";
 const CACHE = `money-tracker-v${VERSION}`;
 const VERSIONED = ["app.css", "fonts/HazelNotch.woff2",
   "fonts/LedgerText.woff2", "art/spending.svg", "art/landing.svg",
-  "art/no-entries.svg", "icons.js", "check.js", "svg.js", "repeats.js",
+  "art/no-entries.svg", "icons.js", "check.js", "svg.js", "dialogs.js",
+  "repeats.js",
   "installments.js",
   "limits.js", "upi.js", "vault.js", "store.js",
   "expenses.js", "people.js", "faceid.js", "app.js", "sheets.js", "undo.js",

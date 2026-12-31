@@ -48,7 +48,7 @@ function openPurchase(expense, preset) {
 function closePurchase() {
   editingPurchase = null;
   purchaseRepeatId = null;
-  if ($("sheet").open) $("sheet").close();
+  closeDialog($("sheet"));
   $("purchase-form").reset();
   resetSplit();
 }

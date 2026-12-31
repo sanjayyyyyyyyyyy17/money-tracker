@@ -12,10 +12,10 @@
 <meta name="theme-color" content="#F6F7F4">
 <title>Pay a friend</title>
 <link rel="icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="./app.css?v=13">
+<link rel="stylesheet" href="./app.css?v=14">
 </head>
 <body>
-<main id="pay-page">
+<main id="pay-page" hidden>
   <h1 id="payee">Payment link</h1>
   <p class="total" id="sum"></p>
   <p class="aside" id="payee-id">This link isn't complete. Ask for a new
@@ -29,10 +29,23 @@
       anything.</p>
   </div>
 </main>
-<script src="./check.js?v=13"></script>
-<script src="./svg.js?v=13"></script>
-<script src="./upi.js?v=13"></script>
-<script src="./qr.js?v=13"></script>
-<script src="./paypage.js?v=13"></script>
+<dialog id="pay-apps" aria-labelledby="pay-apps-title">
+  <div class="sheet-head">
+    <h2 id="pay-apps-title" tabindex="-1" autofocus>Pay with</h2>
+    <button type="button" id="pay-apps-close" class="icon"
+            aria-label="Close"></button>
+  </div>
+  <p class="aside" id="pay-apps-what"></p>
+  <div id="pay-apps-list"></div>
+  <button type="button" id="pay-apps-skip" class="link">
+    Use the UPI ID or QR code</button>
+</dialog>
+<script src="./icons.js?v=14"></script>
+<script src="./check.js?v=14"></script>
+<script src="./svg.js?v=14"></script>
+<script src="./dialogs.js?v=14"></script>
+<script src="./upi.js?v=14"></script>
+<script src="./qr.js?v=14"></script>
+<script src="./paypage.js?v=14"></script>
 </body>
 </html>

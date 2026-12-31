@@ -6,3 +6,10 @@ function svgNode(tag, attributes) {
   }
   return node;
 }
+
+function svgIcon(name) {
+  const svg = svgNode("svg",
+    { viewBox: "0 0 24 24", "aria-hidden": "true", class: "glyph" });
+  svg.append(svgNode("path", { d: ICONS[name] }));
+  return svg;
+}

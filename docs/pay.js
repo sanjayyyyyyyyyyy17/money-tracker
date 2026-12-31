@@ -55,7 +55,7 @@ function openChooser(then) {
 // Runs inside the tap, so what follows may still copy and open the app.
 function pickApp(id) {
   chooseApp(id);
-  $("pay-apps").close();
+  closeDialog($("pay-apps"));
   showPayApp();
   const then = afterChoice;
   afterChoice = null;
@@ -141,7 +141,7 @@ function openAsk(payment) {
 
 function closeAsk() {
   askingAbout = null;
-  if ($("ask").open) $("ask").close();
+  closeDialog($("ask"));
 }
 
 function askNext() {
@@ -205,7 +205,7 @@ async function loadWaiting() {
 // Called when the app locks: no figure or note may stay in the page.
 function clearPayments() {
   closeAsk();
-  if ($("pay-apps").open) $("pay-apps").close();
+  closeDialog($("pay-apps"));
   for (const id of ["ask-amount", "ask-what", "ask-copied", "ask-error",
     "month-waiting"]) {
     $(id).replaceChildren();
@@ -221,8 +221,8 @@ for (const [id, app] of Object.entries(UPI_APPS)) {
 }
 $("purchase-pay").onclick = payNow;
 $("pay-app-change").onclick = () => openChooser(null);
-$("pay-apps-close").onclick = () => $("pay-apps").close();
-closeOnOutsideTap($("pay-apps"), () => $("pay-apps").close());
+$("pay-apps-close").onclick = () => closeDialog($("pay-apps"));
+closeOnOutsideTap($("pay-apps"), () => closeDialog($("pay-apps")));
 $("ask-yes").onclick = () => {
   const { id, date } = askingAbout;
   answerAsk(async () => {

@@ -66,10 +66,48 @@ const backSection = (title, rows) => rows.length
 
 function emptyBack() {
   return el("div", { className: "empty" },
-    el("img", { src: "./art/no-entries.svg?v=13", alt: "" }),
+    el("img", { src: "./art/no-entries.svg?v=14", alt: "" }),
     el("h2", { textContent: "Nothing to come back yet" }),
     el("p", { textContent: "Add money you've lent, owe or invested. " +
       "Each return joins the stick back together." }));
+}
+
+// A row with the key that closeUpRows knows it by.
+function keyed(row, key) {
+  row.dataset.row = key;
+  return row;
+}
+
+// Draws again, and lets each row that is gone close up instead of vanishing.
+// While a sheet covers the list it waits (see .going in app.css).
+function closeUpRows(boxes, draw) {
+  const rowsIn = box => [...box.querySelectorAll("[data-row]")];
+  const before = boxes.map(box => rowsIn(box).map(node =>
+    ({ node, key: node.dataset.row, height: node.offsetHeight })));
+  draw();
+  if (calm()) return;
+  boxes.forEach((box, i) => {
+    const rows = rowsIn(box);
+    const now = new Map(rows.map(node => [node.dataset.row, node]));
+    // Stands for the previous earlier row.
+    let last = null;
+    for (const { node, key, height } of before[i]) {
+      if (now.has(key)) {
+        last = now.get(key);
+      } else if (height > 0) {
+        node.classList.add("going");
+        node.inert = true;
+        node.setAttribute("aria-hidden", "true");
+        node.style.height = `${height}px`;
+        if (last) last.after(node);
+        else if (rows.length) rows[0].before(node);
+        else box.append(node);
+        node.addEventListener("animationend", () => node.remove(),
+          { once: true });
+        last = node;
+      }
+    }
+  });
 }
 
 function renderBackLists() {
@@ -79,9 +117,11 @@ function renderBackLists() {
   const investments = state.entries.filter(
     e => e.kind === "investment" && matches(query, e.name, [e]));
   $("back-people").replaceChildren(...backSection("Friends",
-    people.filter(p => p.open).map(personLine)));
+    people.filter(p => p.open)
+      .map(p => keyed(personLine(p), p.key))));
   $("back-investments").replaceChildren(...backSection("Investments",
-    investments.filter(e => e.status === "open").map(investmentLine)));
+    investments.filter(e => e.status === "open")
+      .map(e => keyed(investmentLine(e), String(e.id)))));
   const settled = [...people.filter(p => !p.open).map(personLine),
     ...investments.filter(e => e.status === "settled").map(investmentLine)];
   // Left as the person had it, except that a search opens it for a while.
@@ -125,7 +165,7 @@ function renderBack({ summary }, people) {
   // A hidden search must not go on filtering.
   if ($("search").hidden) $("search").value = "";
   renderBackDue();
-  renderBackLists();
+  closeUpRows([$("back-people"), $("back-investments")], renderBackLists);
 }
 
 // Called when the app locks: no figure or name may stay in the page.

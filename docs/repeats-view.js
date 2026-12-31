@@ -47,16 +47,18 @@ function dueRow(repeat, error) {
     textContent: "Paid", disabled: payingDue,
     onclick: () => payRepeat(repeat, [], error) });
   paid.setAttribute("aria-label", `Paid ${repeatTitle(repeat)}`);
-  return el("div", { className: "due" },
+  const row = el("div", { className: "due" },
     repeatLine(repeat, shortDate(repeat.next)), paid);
+  row.dataset.row = String(repeat.id);
+  return row;
 }
 
 function renderDue(repeats) {
   const due = repeats.filter(r => r.due && !r.waiting);
   const error = errorLine();
-  $("month-due").replaceChildren(...(due.length ? [
-    el("h2", { textContent: "Due now" }),
-    ...due.map(r => dueRow(r, error)), error] : []));
+  closeUpRows([$("month-due")], () => $("month-due").replaceChildren(
+    ...(due.length ? [el("h2", { textContent: "Due now" }),
+      ...due.map(r => dueRow(r, error)), error] : [])));
 }
 
 function renderRepeatList(repeats) {

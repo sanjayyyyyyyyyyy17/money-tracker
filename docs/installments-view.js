@@ -176,11 +176,13 @@ function dueEntryRow(entry, error) {
     textContent: "Paid", disabled: payingDue,
     onclick: () => payInstallment(entry, error) });
   paid.setAttribute("aria-label", `Paid ${name}`);
-  return el("div", { className: "due" },
+  const row = el("div", { className: "due" },
     iconLine(kind === "loan" ? "money-lent" : "owed", name,
       `${title}${next.number} of ${count}, ${shortDate(next.date)}`,
       rupees(next.left_cents), () => openEntry(id)),
     paid);
+  row.dataset.row = String(id);
+  return row;
 }
 
 function markBackDue(due) {
@@ -195,8 +197,8 @@ function renderBackDue() {
     .filter(e => e.status === "open" && e.plan?.next.due)
     .sort((a, b) => a.plan.next.date.localeCompare(b.plan.next.date));
   const error = errorLine();
-  $("back-due").replaceChildren(...(due.length ? [
-    el("h2", { textContent: "Due now" }),
-    ...due.map(e => dueEntryRow(e, error)), error] : []));
+  closeUpRows([$("back-due")], () => $("back-due").replaceChildren(
+    ...(due.length ? [el("h2", { textContent: "Due now" }),
+      ...due.map(e => dueEntryRow(e, error)), error] : [])));
   markBackDue(due.length > 0);
 }
